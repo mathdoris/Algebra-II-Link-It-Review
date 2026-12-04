@@ -1,0 +1,3620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thunderbird Link-It Coach</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            tbird: {
+              black: '#0B0D10',
+              charcoal: '#181C22',
+              sky: '#7CC5F2',
+              skyDark: '#0369A1',
+              skyDeep: '#0284C7',
+              skyLight: '#E0F2FE',
+              silver: '#D1D5DB',
+              silverLight: '#F3F4F6',
+              silverMid: '#9CA3AF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Math.js for symbolic & numeric equivalence checking -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.3/math.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F3F4F6;
+      color: #0B0D10;
+    }
+
+    @keyframes thunderBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-7px) scale(1.05); }
+      70% { transform: translateY(-2px) scale(1.01); }
+    }
+    .thunder-cheer {
+      animation: thunderBounce 0.6s ease-out;
+    }
+
+    /* Native HTML Math Typography (Zero KaTeX / Zero LaTeX) */
+    .math-expr {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .math-expr sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.48em;
+      font-weight: 700;
+    }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.08;
+      font-size: 0.92em;
+    }
+    .math-frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+      text-align: center;
+    }
+    .math-frac > span:last-child {
+      padding: 1px 4px 0;
+      text-align: center;
+    }
+    .math-rad {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+    .math-rad-index {
+      font-size: 0.68em;
+      font-weight: 800;
+      margin-right: -2px;
+      transform: translateY(-0.45em);
+    }
+    .math-rad-sign {
+      font-weight: 700;
+      margin-right: 1px;
+    }
+    .math-rad-body {
+      border-top: 1.5px solid currentColor;
+      padding: 0 3px;
+      display: inline-block;
+    }
+    .math-table {
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .math-table th, .math-table td {
+      border: 1.5px solid #9CA3AF;
+      padding: 6px 14px;
+      text-align: center;
+    }
+    .math-table th {
+      background-color: #0B0D10;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY TOP HEADER (MAHWAH THUNDERBIRDS CREST IN TOP-LEFT CORNER)      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-tbird-black text-white shadow-lg border-b-4 border-tbird-sky">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Top-Left Circular Mahwah Thunderbirds Crest -->
+      <div class="flex items-center gap-3.5">
+        <div id="topLeftLogoContainer" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden shrink-0 shadow-md ring-2 ring-tbird-sky bg-tbird-silver flex items-center justify-center">
+          <img src="3755_2.png" alt="Mahwah Thunderbirds Official Crest" class="w-full h-full object-cover"
+               onerror="this.parentElement.innerHTML = getMahwahCrestSvg('w-full h-full');" />
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-tbird-sky text-tbird-black text-[11px] font-black uppercase tracking-wider">Mahwah High School</span>
+            <span class="text-xs text-tbird-silver font-semibold">Mr. Doris • Algebra II</span>
+          </div>
+          <h1 class="text-base sm:text-xl font-black tracking-tight text-white mt-0.5">
+            Thunderbird Link-It Coach
+          </h1>
+        </div>
+      </div>
+
+      <!-- Navigation Controls -->
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Primary Navigation">
+        <button type="button" data-nav="practice" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-tbird-sky text-tbird-black shadow-xs transition">
+          1. All 36 Questions
+        </button>
+        <button type="button" data-nav="mixed" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-tbird-charcoal hover:bg-neutral-800 text-white border border-tbird-silver/30 transition">
+          2. Mixed Practice Test
+        </button>
+        <button type="button" data-nav="progress" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-tbird-charcoal hover:bg-neutral-800 text-white border border-tbird-silver/30 transition">
+          My Progress
+        </button>
+        <button type="button" id="openRefSheetBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-tbird-sky border border-tbird-sky/40 transition">
+          Reference Sheet
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Overview & Thunder Mascot Strip -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- Overview & KPIs -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border-2 border-tbird-silver shadow-xs p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-tbird-skyLight text-tbird-skyDark border border-tbird-sky">
+              Thunderbird Link-It Coach
+            </span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-tbird-black text-tbird-sky">
+              Questions 1–36
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-tbird-black">
+            Algebra II Link-It Practice
+          </h2>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-tbird-silver grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-tbird-silverLight rounded-xl p-2.5 border border-tbird-silver">
+            <div class="text-[11px] font-bold text-neutral-600">Skills Mastered</div>
+            <div id="headerKpiMastered" class="text-lg font-black text-tbird-black">0 / 36</div>
+          </div>
+          <div class="bg-tbird-silverLight rounded-xl p-2.5 border border-tbird-silver">
+            <div class="text-[11px] font-bold text-neutral-600">Variants Solved</div>
+            <div id="headerKpiSolved" class="text-lg font-black text-tbird-skyDark">0</div>
+          </div>
+          <div class="bg-tbird-silverLight rounded-xl p-2.5 border border-tbird-silver">
+            <div class="text-[11px] font-bold text-neutral-600">Accuracy</div>
+            <div id="headerKpiAccuracy" class="text-lg font-black text-tbird-black">—</div>
+          </div>
+          <div class="bg-tbird-silverLight rounded-xl p-2.5 border border-tbird-silver">
+            <div class="text-[11px] font-bold text-neutral-600">Best Mixed Test</div>
+            <div id="headerKpiMixed" class="text-lg font-black text-tbird-skyDark">Not Taken</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thunder Coach Card (Mahwah Black, Sky Blue & Silver Theme) -->
+      <div class="lg:col-span-4 bg-tbird-black text-white rounded-2xl border-2 border-tbird-sky shadow-md p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-tbird-sky animate-pulse"></span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-tbird-sky">Thunder • Link-It Coach</span>
+          </div>
+          <button type="button" id="toggleThunderMuteBtn" class="text-[11px] px-2.5 py-1 rounded-lg bg-tbird-charcoal hover:bg-neutral-800 text-tbird-silver border border-tbird-silver/30 font-bold transition">
+            Mute Tips
+          </button>
+        </div>
+
+        <div class="my-3 flex items-center gap-3.5">
+          <div id="thunderAvatarBox" class="w-16 h-16 rounded-full bg-tbird-silver border-2 border-tbird-sky flex items-center justify-center shrink-0 overflow-hidden p-1">
+            <!-- Inline Mahwah Thunderbird Mascot -->
+            <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" aria-label="Thunder the Thunderbird">
+              <circle cx="50" cy="50" r="46" fill="#D1D5DB" stroke="#0B0D10" stroke-width="5"/>
+              <path d="M12 48L24 34H46L52 42L64 32L76 34L88 48L72 56H58L52 72L36 62L42 52H26L12 48Z" fill="#7CC5F2" stroke="#0B0D10" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M47 34L54 20H67L72 26L65 29L59 38" fill="#7CC5F2" stroke="#0B0D10" stroke-width="4" stroke-linejoin="round"/>
+              <g id="thunderMascotEyes">
+                <circle cx="58" cy="25" r="2.5" fill="#0B0D10"/>
+              </g>
+            </svg>
+          </div>
+          <div id="thunderSpeechText" class="bg-tbird-charcoal border border-tbird-sky/40 rounded-2xl p-3 text-xs sm:text-sm text-neutral-100 leading-snug flex-1">
+            "Thunderbird Link-It Coach is ready! Practice any question from 1 to 36 with infinite new versions, or take the Mixed Practice Test at the bottom."
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-tbird-silver">
+          <span>3 correct in a row on new variants = ★ Mastered</span>
+          <span class="font-extrabold text-tbird-sky">Go Thunderbirds!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: ALL 36 INDIVIDUAL QUESTIONS (Q1–Q36)                        -->
+    <!-- =================================================================== -->
+    <section id="view-practice" class="space-y-6">
+      <!-- Filter & Question Navigator -->
+      <div class="bg-white rounded-2xl border-2 border-tbird-silver p-4 shadow-xs space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-tbird-black">Link-It Review Questions (Q1–Q36)</h3>
+            <p class="text-xs text-neutral-600">Select a skill or status filter, or jump straight to any question.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="skillFilterSelect" aria-label="Filter by Skill Tag" class="px-3 py-2 rounded-xl border-2 border-tbird-silver bg-white text-xs sm:text-sm font-bold text-tbird-black focus:outline-none focus:border-tbird-skyDark">
+              <option value="ALL">All Skill Tags (36)</option>
+              <option value="Exponent Rules">Exponent Rules</option>
+              <option value="Rational Exponents">Rational Exponents</option>
+              <option value="Factoring & Structure">Factoring &amp; Structure</option>
+              <option value="Polynomial Operations">Polynomial Operations</option>
+              <option value="Remainder & Factor Theorem">Remainder &amp; Factor Theorem</option>
+              <option value="Polynomial Zeros & Graphs">Polynomial Zeros &amp; Graphs</option>
+              <option value="Radical Equations">Radical Equations</option>
+              <option value="Systems & Intersections">Systems &amp; Intersections</option>
+              <option value="Average Rate of Change">Average Rate of Change</option>
+              <option value="Linear & Exponential Modeling">Linear &amp; Exponential Modeling</option>
+              <option value="Quadratic Graphs & Features">Quadratic Graphs &amp; Features</option>
+            </select>
+
+            <select id="statusFilterSelect" aria-label="Filter by Mastery Status" class="px-3 py-2 rounded-xl border-2 border-tbird-silver bg-white text-xs sm:text-sm font-bold text-tbird-black focus:outline-none focus:border-tbird-skyDark">
+              <option value="ALL">All Statuses</option>
+              <option value="NEEDS_PRACTICE">Needs Practice</option>
+              <option value="BUILDING">Building (1–2 Streak)</option>
+              <option value="MASTERED">Mastered (3+ Streak)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Compact Q1–Q36 Quick Jump Grid -->
+        <div class="pt-2 border-t border-tbird-silver">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-500 mb-2">Jump to Question (1–36):</div>
+          <div id="quickJumpBar" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Question Cards Container -->
+      <div id="activeQuestionsContainer" class="space-y-6">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Bottom Callout Banner to Mixed Practice Test -->
+      <div class="bg-tbird-black text-white rounded-2xl border-2 border-tbird-sky p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-tbird-sky">End-of-Review Benchmark</span>
+          <h3 class="text-lg sm:text-xl font-black mt-0.5">Take the Shuffled Mixed Practice Test (All 36 Skills)</h3>
+          <p class="text-xs sm:text-sm text-tbird-silver mt-1">
+            Serves randomized variants of all 36 Link-It questions mixed together without hints—and provides step-by-step worked solutions beneath every missed item.
+          </p>
+        </div>
+        <button type="button" data-nav="mixed" class="nav-tab-btn px-5 py-3 rounded-xl bg-tbird-sky hover:bg-sky-300 text-tbird-black font-black text-sm shadow transition shrink-0">
+          Launch Mixed Practice Test →
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: MIXED PRACTICE TEST (ALL 36 SKILLS SHUFFLED, NO HINTS)      -->
+    <!-- =================================================================== -->
+    <section id="view-mixed" class="hidden space-y-6">
+      <div class="bg-tbird-black text-white rounded-2xl p-6 shadow-md border-b-4 border-tbird-sky flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-tbird-sky text-tbird-black uppercase tracking-wider">Test-Like Simulation</span>
+            <span class="text-xs text-tbird-silver font-semibold">No Hints • All 36 Skills Shuffled • Randomized Variants</span>
+          </div>
+          <h2 class="text-2xl font-black mt-1">Mixed Algebra II Link-It Practice Test</h2>
+          <p class="text-xs sm:text-sm text-tbird-silver mt-1">
+            Answer the shuffled questions below. When you submit, you'll receive an instant score breakdown and full <strong>step-by-step worked solutions</strong> beneath every missed question.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <select id="mixedLengthSelect" aria-label="Mixed Test Length" class="px-3 py-2 rounded-xl bg-tbird-charcoal text-white border border-tbird-sky/50 text-xs font-bold">
+            <option value="36" selected>Full Test (All 36 Questions)</option>
+            <option value="12">Quick Mix (12 Random Skills)</option>
+          </select>
+          <div class="bg-tbird-charcoal border border-tbird-silver/30 rounded-xl px-3.5 py-2 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-tbird-silver font-bold">Elapsed</div>
+            <div id="mixedTimerDisplay" class="font-mono text-base font-extrabold text-tbird-sky">00:00</div>
+          </div>
+          <button type="button" id="newMixedTestBtn" class="px-4 py-2.5 rounded-xl bg-tbird-sky hover:bg-sky-300 text-tbird-black font-black text-xs sm:text-sm shadow transition">
+            ↻ New Shuffled Test
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Summary Panel (shown after grading) -->
+      <div id="mixedResultsSummary" class="hidden bg-white rounded-2xl border-2 border-tbird-black p-6 shadow-md space-y-4">
+        <!-- Populated after submission -->
+      </div>
+
+      <!-- Mixed Questions List -->
+      <div id="mixedQuestionsList" class="space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Submit Bar -->
+      <div id="mixedSubmitFooter" class="bg-white rounded-2xl border-2 border-tbird-silver p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+        <div class="text-xs sm:text-sm text-neutral-700">
+          <span id="mixedProgressIndicator" class="font-black text-tbird-black">0 of 36</span> questions answered.
+        </div>
+        <button type="button" id="gradeMixedTestBtn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-tbird-black hover:bg-tbird-charcoal text-tbird-sky border-2 border-tbird-sky font-black text-sm shadow transition">
+          Submit &amp; Grade Mixed Test
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: MY PROGRESS PANEL (SEPARATE LOCALSTORAGE TRACKING)          -->
+    <!-- =================================================================== -->
+    <section id="view-progress" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border-2 border-tbird-silver p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-tbird-skyDark">Link-It Review Tracker</span>
+          <h2 class="text-2xl font-black text-tbird-black mt-0.5">My Algebra II Link-It Progress (Q1–Q36)</h2>
+          <p class="text-xs sm:text-sm text-neutral-600 mt-1">
+            Tracks your per-question and per-skill mastery independently. Earn <strong>3 correct in a row</strong> on new variants to mark a skill <strong>Mastered</strong>.
+          </p>
+        </div>
+        <button type="button" id="resetAllProgressBtn" class="px-4 py-2 rounded-xl border-2 border-red-300 bg-red-50 hover:bg-red-100 text-red-800 font-bold text-xs transition self-start sm:self-center">
+          Reset Link-It Progress
+        </button>
+      </div>
+
+      <div id="progressTableContainer" class="bg-white rounded-2xl border-2 border-tbird-silver shadow-xs overflow-hidden">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER (WITH MAHWAH THUNDERBIRDS CREST)                               -->
+  <!-- ===================================================================== -->
+  <footer class="bg-tbird-black text-white border-t-4 border-tbird-sky mt-12 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-tbird-silver">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full overflow-hidden ring-1 ring-tbird-sky bg-tbird-silver shrink-0">
+          <img src="3755_2.png" alt="Mahwah Thunderbirds Crest" class="w-full h-full object-cover"
+               onerror="this.parentElement.innerHTML = getMahwahCrestSvg('w-full h-full');" />
+        </div>
+        <span><strong class="text-white">Mahwah High School Mathematics</strong> • Mr. Doris • Thunderbird Link-It Coach</span>
+      </div>
+      <div>
+        Algebra II Link-It Review • Questions 1–36
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ALGEBRA II REFERENCE SHEET                                   -->
+  <!-- ===================================================================== -->
+  <div id="refSheetModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border-2 border-tbird-black p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-tbird-silver pb-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-tbird-skyDark">Thunderbird Link-It Coach</span>
+          <h3 class="text-lg sm:text-xl font-black text-tbird-black">High School Assessment Reference Sheet</h3>
+        </div>
+        <button type="button" id="closeRefSheetBtn" class="px-3 py-1.5 rounded-xl bg-tbird-black text-tbird-sky font-bold text-xs">
+          ✕ Close
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm math-expr">
+        <div class="p-4 rounded-xl bg-tbird-silverLight border border-tbird-silver space-y-2">
+          <div class="font-black text-tbird-black uppercase text-xs tracking-wider">Algebra &amp; Sequences</div>
+          <div><strong>Quadratic Formula:</strong> x = <span class="math-frac"><span>−b ± <span class="math-rad"><span class="math-rad-sign">√</span><span class="math-rad-body">b<sup>2</sup> − 4ac</span></span></span><span>2a</span></span></div>
+          <div><strong>Arithmetic Sequence:</strong> a<sub>n</sub> = a<sub>1</sub> + (n − 1)d</div>
+          <div><strong>Geometric Sequence:</strong> a<sub>n</sub> = a<sub>1</sub>r<sup>n−1</sup></div>
+          <div><strong>Geometric Series:</strong> S<sub>n</sub> = <span class="math-frac"><span>a<sub>1</sub> − a<sub>1</sub>r<sup>n</sup></span><span>1 − r</span></span> where r ≠ 1</div>
+          <div><strong>Exponential Growth/Decay:</strong> A = A<sub>0</sub>e<sup>k(t − t<sub>0</sub>)</sup> + B<sub>0</sub></div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-tbird-silverLight border border-tbird-silver space-y-2">
+          <div class="font-black text-tbird-black uppercase text-xs tracking-wider">Geometry &amp; Trigonometry</div>
+          <div><strong>Pythagorean Theorem:</strong> a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup></div>
+          <div><strong>Circle:</strong> A = πr<sup>2</sup>, &nbsp; C = πd = 2πr</div>
+          <div><strong>Cylinder / Prism:</strong> V = Bh = πr<sup>2</sup>h</div>
+          <div><strong>Cone / Pyramid:</strong> V = <span class="math-frac"><span>1</span><span>3</span></span>Bh</div>
+          <div><strong>Sphere:</strong> V = <span class="math-frac"><span>4</span><span>3</span></span>πr<sup>3</sup></div>
+          <div><strong>Radians &amp; Degrees:</strong> 1 rad = <span class="math-frac"><span>180</span><span>π</span></span>°, &nbsp; 1° = <span class="math-frac"><span>π</span><span>180</span></span> rad</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CONCEPT GUIDE HELPER                                         -->
+  <!-- ===================================================================== -->
+  <div id="skillGuideModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl border-2 border-tbird-black p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-tbird-silver pb-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-tbird-skyDark">Concept Reference</span>
+          <h3 id="skillGuideTitle" class="text-lg font-black text-tbird-black">Skill Guide</h3>
+        </div>
+        <button type="button" id="closeSkillGuideBtn" class="px-3 py-1.5 rounded-xl bg-tbird-black text-tbird-sky font-bold text-xs">
+          ✕ Close
+        </button>
+      </div>
+      <div id="skillGuideBody" class="text-xs sm:text-sm text-neutral-800 space-y-3 leading-relaxed math-expr">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * OFFICIAL MAHWAH THUNDERBIRDS CREST SVG FALLBACK
+     * =========================================================================
+     */
+    function getMahwahCrestSvg(className = 'w-14 h-14') {
+      return `
+        <svg viewBox="0 0 200 200" class="${className}" xmlns="http://www.w3.org/2000/svg" aria-label="Mahwah Thunderbirds Crest">
+          <circle cx="100" cy="100" r="97" fill="#7CC5F2"/>
+          <circle cx="100" cy="100" r="91" fill="#0B0D10"/>
+          <circle cx="100" cy="100" r="64" fill="#D1D5DB" stroke="#7CC5F2" stroke-width="2.5"/>
+          <defs>
+            <path id="topArcPath" d="M 32,100 A 68,68 0 1,1 168,100" />
+            <path id="botArcPath" d="M 24,104 A 76,76 0 0,0 176,104" />
+          </defs>
+          <text fill="#F3F4F6" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="21" letter-spacing="3.5">
+            <textPath href="#topArcPath" startOffset="50%" text-anchor="middle">MAHWAH</textPath>
+          </text>
+          <text fill="#F3F4F6" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="16.5" letter-spacing="2">
+            <textPath href="#botArcPath" startOffset="50%" text-anchor="middle">THUNDERBIRDS</textPath>
+          </text>
+          <!-- Thunderbird Emblem in Sky Blue & Black -->
+          <path d="M18 96 L38 72 H85 L100 88 L118 68 L146 72 L182 96 L154 114 H116 L104 146 L70 124 L84 106 H46 Z"
+                fill="#7CC5F2" stroke="#0B0D10" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M94 74 L112 44 H136 L146 56 L132 62 L118 82"
+                fill="#7CC5F2" stroke="#0B0D10" stroke-width="6" stroke-linejoin="round"/>
+          <circle cx="122" cy="54" r="3.5" fill="#0B0D10"/>
+        </svg>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * HTML MATH FORMATTING HELPERS (ZERO KATEX / ZERO LATEX DELIMITERS)
+     * =========================================================================
+     */
+    const M = {
+      sup: (base, exp) => `${base}<sup>${exp}</sup>`,
+      frac: (num, den) => `<span class="math-frac"><span>${num}</span><span>${den}</span></span>`,
+      rad: (body, index = '') => `<span class="math-rad">${index ? `<span class="math-rad-index">${index}</span>` : ''}<span class="math-rad-sign">√</span><span class="math-rad-body">${body}</span></span>`,
+      abs: (body) => `|${body}|`,
+      signed(coeff, variable = '') {
+        if (coeff === 0) return '';
+        const sign = coeff > 0 ? ' + ' : ' − ';
+        const abs = Math.abs(coeff);
+        const num = (abs === 1 && variable) ? '' : `${abs}`;
+        return `${sign}${num}${variable}`;
+      },
+      lead(coeff, variable = '') {
+        if (coeff === 0) return '0';
+        const sign = coeff < 0 ? '−' : '';
+        const abs = Math.abs(coeff);
+        const num = (abs === 1 && variable) ? '' : `${abs}`;
+        return `${sign}${num}${variable}`;
+      },
+      poly(terms) {
+        // terms: [{ c, v }]
+        let out = '';
+        terms.forEach((t, idx) => {
+          if (t.c === 0) return;
+          if (!out) out += M.lead(t.c, t.v);
+          else out += M.signed(t.c, t.v);
+        });
+        return out || '0';
+      }
+    };
+
+    function createSeededRng(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randInt(rng, min, max) {
+      return Math.floor(rng() * (max - min + 1)) + min;
+    }
+
+    function pickOne(rng, arr) {
+      return arr[Math.floor(rng() * arr.length)];
+    }
+
+    function shuffleArray(rng, arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b) { [a, b] = [b, a % b]; }
+      return a || 1;
+    }
+
+    function reduceFrac(num, den) {
+      if (den < 0) { num = -num; den = -den; }
+      const g = gcd(num, den);
+      return { n: num / g, d: den / g };
+    }
+
+    function formatFracHtml(num, den) {
+      const f = reduceFrac(num, den);
+      if (f.d === 1) return `${f.n}`;
+      if (f.n < 0) return `−${M.frac(Math.abs(f.n), f.d)}`;
+      return M.frac(f.n, f.d);
+    }
+
+    function formatFracPlain(num, den) {
+      const f = reduceFrac(num, den);
+      return f.d === 1 ? `${f.n}` : `${f.n}/${f.d}`;
+    }
+
+    /**
+     * =========================================================================
+     * DYNAMIC SVG GRAPH GENERATORS (MAHWAH BLACK, SKY BLUE & SILVER PALETTE)
+     * =========================================================================
+     */
+    function buildSvgGrid({ width = 340, height = 250, xMin, xMax, xStep, yMin, yMax, yStep, xLabel = 'x', yLabel = 'y', pathsHtml = '' }) {
+      const padL = 42, padR = 18, padT = 18, padB = 34;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+      const toX = x => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toY = y => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      let gridLines = '';
+      for (let x = xMin; x <= xMax + 1e-6; x += xStep) {
+        const px = toX(x);
+        const isAxis = Math.abs(x) < 1e-6;
+        gridLines += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="${isAxis ? '#0B0D10' : '#D1D5DB'}" stroke-width="${isAxis ? 2 : 1}"/>`;
+        if (!isAxis || xMin === 0) {
+          gridLines += `<text x="${px}" y="${padT + plotH + 15}" text-anchor="middle" font-size="10" font-weight="700" fill="#181C22">${Math.round(x * 100) / 100}</text>`;
+        }
+      }
+      for (let y = yMin; y <= yMax + 1e-6; y += yStep) {
+        const py = toY(y);
+        const isAxis = Math.abs(y) < 1e-6;
+        gridLines += `<line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="${isAxis ? '#0B0D10' : '#D1D5DB'}" stroke-width="${isAxis ? 2 : 1}"/>`;
+        if (!isAxis || yMin === 0) {
+          gridLines += `<text x="${padL - 7}" y="${py + 3.5}" text-anchor="end" font-size="10" font-weight="700" fill="#181C22">${Math.round(y * 100) / 100}</text>`;
+        }
+      }
+
+      const content = typeof pathsHtml === 'function' ? pathsHtml(toX, toY) : pathsHtml;
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[380px] h-auto rounded-xl border-2 border-tbird-silver bg-white shadow-2xs" role="img" aria-label="Coordinate Graph">
+          <defs>
+            <clipPath id="clip-${Math.random().toString(36).slice(2, 8)}">
+              <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}"/>
+            </clipPath>
+          </defs>
+          ${gridLines}
+          <text x="${padL + plotW + 6}" y="${toY(Math.max(yMin, Math.min(yMax, 0))) + 4}" font-size="11" font-weight="900" font-style="italic" fill="#0B0D10">${xLabel}</text>
+          <text x="${toX(Math.max(xMin, Math.min(xMax, 0)))}" y="${padT - 5}" text-anchor="middle" font-size="11" font-weight="900" font-style="italic" fill="#0B0D10">${yLabel}</text>
+          ${content}
+        </svg>
+      `;
+    }
+
+    function sampleCurvePath(fn, xStart, xEnd, toX, toY, yMin, yMax, steps = 90) {
+      let d = '';
+      let penDown = false;
+      for (let i = 0; i <= steps; i++) {
+        const x = xStart + (i / steps) * (xEnd - xStart);
+        const y = fn(x);
+        if (y >= yMin - 1 && y <= yMax + 1) {
+          const px = toX(x).toFixed(1);
+          const py = toY(Math.max(yMin, Math.min(yMax, y))).toFixed(1);
+          d += `${penDown ? 'L' : 'M'}${px},${py} `;
+          penDown = true;
+        } else {
+          penDown = false;
+        }
+      }
+      return d;
+    }
+
+    /**
+     * =========================================================================
+     * CONCEPT GUIDES (LINKED FROM EACH QUESTION CARD)
+     * =========================================================================
+     */
+    const SKILL_GUIDES = {
+      exponents: {
+        title: 'Properties of Exponents',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-skyLight border border-tbird-sky space-y-1">
+            <div><strong>Product of Powers:</strong> x<sup>m</sup> · x<sup>n</sup> = x<sup>m + n</sup></div>
+            <div><strong>Quotient of Powers:</strong> ${M.frac('x<sup>m</sup>', 'x<sup>n</sup>')} = x<sup>m − n</sup></div>
+            <div><strong>Power of a Power:</strong> (x<sup>m</sup>)<sup>n</sup> = x<sup>m · n</sup></div>
+          </div>
+          <p class="text-xs text-neutral-700">Keep the base unchanged when multiplying or dividing powers with the same base—only combine the exponents!</p>
+        `
+      },
+      rationals: {
+        title: 'Rational Exponents & Radicals',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-skyLight border border-tbird-sky space-y-1.5">
+            <div><strong>Rational Exponent Definition:</strong> a<sup>${M.frac('m', 'n')}</sup> = ${M.rad('a<sup>m</sup>', 'n')} = (${M.rad('a', 'n')})<sup>m</sup></div>
+            <div><strong>Unit Fraction Exponent:</strong> a<sup>${M.frac('1', 'n')}</sup> = ${M.rad('a', 'n')}</div>
+          </div>
+          <p class="text-xs text-neutral-700">The denominator of a fractional exponent is the <strong>index</strong> of the radical, and the numerator is the <strong>power</strong>.</p>
+        `
+      },
+      factoring: {
+        title: 'Factoring Flow Chart & Special Structure',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-silverLight border border-tbird-silver space-y-1">
+            <div><strong>1. Common Binomial GCF:</strong> Factor out the shared binomial factor first, then add exponents when multiplying identical bases.</div>
+            <div><strong>2. Perfect Square Trinomial:</strong> (u + a)<sup>2</sup> = u<sup>2</sup> + 2au + a<sup>2</sup> (middle coefficient is 2a, exponent is half the leading power).</div>
+            <div><strong>3. Difference of Squares:</strong> A<sup>2</sup> − B<sup>2</sup> = (A − B)(A + B).</div>
+          </div>
+        `
+      },
+      remainder: {
+        title: 'Remainder Theorem & Factor Theorem',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-skyLight border border-tbird-sky space-y-1">
+            <div><strong>Remainder Theorem:</strong> Dividing p(x) by (x − a) leaves remainder <strong>p(a)</strong>.</div>
+            <div><strong>Factor Theorem:</strong> (x − a) is a factor of p(x) <strong>if and only if p(a) = 0</strong>.</div>
+          </div>
+          <p class="text-xs text-neutral-700">Watch signs: (x + 3) = (x − (−3)), so test x = −3!</p>
+        `
+      },
+      zeros: {
+        title: 'Zeros & x-Intercepts of Polynomials',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-skyLight border border-tbird-sky space-y-1">
+            <div><strong>Zero Product Property:</strong> Set each factor equal to 0: ax + b = 0 ⇒ x = −${M.frac('b', 'a')}.</div>
+            <div><strong>Graph Connection:</strong> Real zeros of a polynomial are the <strong>x-intercepts</strong> where the graph crosses or touches the x-axis.</div>
+          </div>
+        `
+      },
+      radicals: {
+        title: 'Solving Radical Equations & Extraneous Solutions',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-silverLight border border-tbird-silver space-y-1">
+            <div>1. Isolate the radical on one side before squaring both sides.</div>
+            <div>2. Always substitute candidate solutions back into the <strong>original</strong> equation.</div>
+            <div>3. A principal square root ${M.rad('A')} is never negative—any solution making the other side negative is <strong>extraneous</strong>.</div>
+          </div>
+        `
+      },
+      systems: {
+        title: 'Solving Equations by Graphing f(x) = g(x)',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-skyLight border border-tbird-sky">
+            <strong>Key Principle:</strong> The real solutions of f(x) = g(x) are the <strong>x-coordinates</strong> of the points where y = f(x) and y = g(x) intersect.
+          </div>
+        `
+      },
+      aroc: {
+        title: 'Average Rate of Change on [a, b]',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-skyLight border border-tbird-sky">
+            <strong>Formula:</strong> Average Rate of Change = ${M.frac('f(b) − f(a)', 'b − a')}
+          </div>
+          <p class="text-xs text-neutral-700">This equals the slope of the secant line connecting (a, f(a)) and (b, f(b)).</p>
+        `
+      },
+      modeling: {
+        title: 'Linear & Exponential Modeling',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-silverLight border border-tbird-silver space-y-1">
+            <div><strong>Linear Model:</strong> f(x) = mx + b (constant rate of change m, y-intercept b = f(0)).</div>
+            <div><strong>Exponential Model:</strong> f(x) = a · b<sup>x</sup> (initial value a = f(0), constant multiplier/common ratio b).</div>
+          </div>
+        `
+      },
+      quadratics: {
+        title: 'Quadratic Graphs, Symmetry & Increasing/Decreasing Intervals',
+        html: `
+          <div class="p-3.5 rounded-xl bg-tbird-skyLight border border-tbird-sky space-y-1">
+            <div><strong>Axis of Symmetry:</strong> Vertical line x = h passing through the vertex (h, k).</div>
+            <div><strong>Increasing / Decreasing:</strong> Read x-intervals from left to right; the parabola changes direction at its vertex x = h.</div>
+          </div>
+        `
+      }
+    };
+
+    /**
+     * =========================================================================
+     * LINKIT_TEMPLATES — ALL 36 PARAMETERIZED GENERATORS (Q1–Q36)
+     * =========================================================================
+     */
+    const LINKIT_TEMPLATES = [
+      // -----------------------------------------------------------------------
+      // QUESTION 1: Single-Select MC (Exponent Quotient Rule)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q1',
+        number: 1,
+        skillTag: 'Exponent Rules',
+        format: 'mc',
+        guideKey: 'exponents',
+        generate(rng, isOriginal) {
+          let m, n;
+          if (isOriginal) { m = 12; n = 3; }
+          else {
+            do {
+              n = randInt(rng, 2, 6);
+              m = n * randInt(rng, 3, 6);
+            } while (m - n === n || m - n === m / n);
+          }
+          const correctChoice = `x<sup>${m - n}</sup>`;
+          const choices = isOriginal
+            ? [`x<sup>36</sup>`, `x<sup>15</sup>`, `x<sup>9</sup>`, `x<sup>4</sup>`]
+            : shuffleArray(rng, [`x<sup>${m * n}</sup>`, `x<sup>${m + n}</sup>`, `x<sup>${m - n}</sup>`, `x<sup>${m / n}</sup>`]);
+
+          return {
+            promptHtml: `<div class="math-expr">Which expression is equivalent to ${M.frac(`x<sup>${m}</sup>`, `x<sup>${n}</sup>`)} ?</div>`,
+            choices,
+            correctAnswer: correctChoice,
+            hints: [
+              `Use the Quotient of Powers property: when dividing identical bases, subtract the exponents.`,
+              `Compute x<sup>${m} − ${n}</sup>.`
+            ],
+            steps: [
+              { title: 'Quotient of Powers Property', math: `${M.frac('x<sup>m</sup>', 'x<sup>n</sup>')} = x<sup>m − n</sup>`, why: 'Keep the common base x and subtract the bottom exponent from the top exponent.' },
+              { title: 'Subtract Exponents', math: `${M.frac(`x<sup>${m}</sup>`, `x<sup>${n}</sup>`)} = x<sup>${m} − ${n}</sup> = x<sup>${m - n}</sup>`, why: `${m} − ${n} = ${m - n}.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 2: Short-Answer Numeric Box (Common Binomial GCF)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q2',
+        number: 2,
+        skillTag: 'Factoring & Structure',
+        format: 'numeric',
+        guideKey: 'factoring',
+        boxPrefix: 'a =',
+        inputPlaceholder: 'Enter value for a',
+        generate(rng, isOriginal) {
+          const p = isOriginal ? 5 : randInt(rng, 2, 12);
+          const ansA = p + 1;
+          return {
+            promptHtml: `<div class="math-expr">The expression x(x − y)<sup>${p}</sup> − y(x − y)<sup>${p}</sup> can be rewritten as (x − y)<sup>a</sup>. What is the value of a?<br/><span class="text-xs text-neutral-500">Enter your answer in the box.</span></div>`,
+            correctAnswer: `${ansA}`,
+            acceptedEquivalents: [`${ansA}`, `a=${ansA}`],
+            hints: [
+              `Factor out the common binomial factor (x − y)<sup>${p}</sup> from both terms.`,
+              `That leaves (x − y)<sup>${p}</sup>(x − y)<sup>1</sup>. Add the exponents on the shared base (x − y).`
+            ],
+            steps: [
+              { title: 'Factor out the GCF', math: `x(x − y)<sup>${p}</sup> − y(x − y)<sup>${p}</sup> = (x − y)<sup>${p}</sup>(x − y)`, why: `Both terms share (x − y)<sup>${p}</sup>.` },
+              { title: 'Combine Exponents', math: `(x − y)<sup>${p}</sup> · (x − y)<sup>1</sup> = (x − y)<sup>${p} + 1</sup> = (x − y)<sup>${ansA}</sup>`, why: `Adding exponents gives ${p} + 1 = ${ansA}, so a = ${ansA}.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 3: Single-Select MC (Factor Theorem)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q3',
+        number: 3,
+        skillTag: 'Remainder & Factor Theorem',
+        format: 'mc',
+        guideKey: 'remainder',
+        generate(rng, isOriginal) {
+          let r, b, c, ansA;
+          if (isOriginal) { r = -3; b = 3; c = -12; ansA = -4; }
+          else {
+            r = pickOne(rng, [-5, -4, -3, -2, 2, 3, 4, 5]);
+            b = -r;
+            do { ansA = randInt(rng, -9, 9); } while (ansA === 0 || Math.abs(ansA) === Math.abs(r));
+            c = -ansA * r;
+          }
+          const divStr = r < 0 ? `x + ${Math.abs(r)}` : `x − ${r}`;
+          const polyStr = `x<sup>3</sup>${M.signed(b, 'x<sup>2</sup>')} + ax${M.signed(c)}`;
+          const pool = [ansA, -ansA, c, ansA + 3, ansA - 3];
+          const unique = [];
+          pool.forEach(v => { if (!unique.includes(v) && unique.length < 4) unique.push(v); });
+          unique.sort((x, y) => x - y);
+
+          return {
+            promptHtml: `<div class="math-expr">If ${divStr} is a factor of ${polyStr}, what is the value of a?</div>`,
+            choices: unique.map(v => `${v}`),
+            correctAnswer: `${ansA}`,
+            hints: [
+              `By the Factor Theorem, if (${divStr}) is a factor, substituting x = ${r} must give 0.`,
+              `Plug x = ${r} into ${polyStr} = 0 and solve for a.`
+            ],
+            steps: [
+              { title: 'Set p(' + r + ') = 0', math: `(${r})<sup>3</sup>${M.signed(b)}(${r})<sup>2</sup> + a(${r})${M.signed(c)} = 0`, why: `Since (${divStr}) is a factor, x = ${r} is a root.` },
+              { title: 'Solve for a', math: `${Math.pow(r,3)} + (${b * r * r}) + (${r}a)${M.signed(c)} = 0 ⇒ ${r}a = ${-c} ⇒ a = ${ansA}`, why: `Dividing ${-c} by ${r} gives a = ${ansA}.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 4: Single-Select MC (Polynomial Zeros from Factored Form)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q4',
+        number: 4,
+        skillTag: 'Polynomial Zeros & Graphs',
+        format: 'mc',
+        guideKey: 'zeros',
+        generate(rng, isOriginal) {
+          let a, b, c, d;
+          if (isOriginal) { a = 3; b = 2; c = 2; d = 3; }
+          else {
+            do {
+              a = randInt(rng, 2, 7); b = randInt(rng, 2, 7);
+              c = randInt(rng, 2, 7); d = randInt(rng, 2, 7);
+            } while (gcd(a, b) !== 1 || gcd(c, d) !== 1 || (a === c && b === d));
+          }
+          const correctChoice = `x = −${M.frac(b, a)} and x = ${M.frac(d, c)}`;
+          const d1 = `x = ${M.frac(b, a)} and x = −${M.frac(d, c)}`;
+          const d2 = `x = −${b} and x = ${d}`;
+          const d3 = `x = ${b} and x = −${d}`;
+          const choices = isOriginal ? [correctChoice, d1, d2, d3] : shuffleArray(rng, [correctChoice, d1, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr">If p(x) = (${a}x + ${b})(${c}x − ${d}), what are the zeros of the polynomial?</div>`,
+            choices,
+            correctAnswer: correctChoice,
+            hints: [
+              `Set each factor equal to 0: ${a}x + ${b} = 0 and ${c}x − ${d} = 0.`,
+              `Isolate x by moving the constant term and dividing by the coefficient of x.`
+            ],
+            steps: [
+              { title: 'Apply Zero Product Property', math: `${a}x + ${b} = 0 &nbsp; or &nbsp; ${c}x − ${d} = 0`, why: 'A product equals zero when at least one factor is zero.' },
+              { title: 'Solve Both Linear Equations', math: `x = −${M.frac(b, a)} &nbsp; and &nbsp; x = ${M.frac(d, c)}`, why: 'Divide by the leading coefficient in each factor.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 5: Drag-and-Drop / Pill Bank Sentence (Extraneous Solutions)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q5',
+        number: 5,
+        skillTag: 'Radical Equations',
+        format: 'bank-sentence',
+        guideKey: 'radicals',
+        generate(rng, isOriginal) {
+          let c, k, rExt, rValid, extraNum;
+          if (isOriginal) { c = 1; k = 7; rExt = 5; rValid = 10; extraNum = 2; }
+          else {
+            k = randInt(rng, 5, 10);
+            rValid = k + randInt(rng, 1, 3);
+            rExt = 2 * k + 1 - rValid;
+            c = rValid - (rValid - k) * (rValid - k);
+            extraNum = 2;
+            while (extraNum === rExt || extraNum === rValid) extraNum++;
+          }
+          const bank = [...[extraNum, rExt, rValid].sort((a, b) => a - b).map(String), 'satisfies', 'does not satisfy'];
+          const radLeft = M.rad(c === 0 ? 'x' : c > 0 ? `x − ${c}` : `x + ${Math.abs(c)}`);
+          const sqLeft = c === 0 ? 'x' : c > 0 ? `x − ${c}` : `x + ${Math.abs(c)}`;
+
+          return {
+            promptHtml: `Click pills from the bank (or use the dropdowns) to complete the sentence:`,
+            sentenceParts: [
+              'The value ', { slot: 'DEST_1' },
+              ` is an extraneous solution of the equation ${radLeft} = x − ${k} because it `,
+              { slot: 'DEST_2' },
+              ` the equation ${sqLeft} = (x − ${k})<sup>2</sup> and `,
+              { slot: 'DEST_3' },
+              ` the original equation, ${radLeft} = x − ${k}.`
+            ],
+            bank,
+            correctSlots: { DEST_1: `${rExt}`, DEST_2: 'satisfies', DEST_3: 'does not satisfy' },
+            hints: [
+              `An extraneous solution satisfies the squared equation, but fails when plugged into the original radical equation.`,
+              `Check x = ${rExt}: ${rExt} − ${k} = ${rExt - k}, which is negative and cannot equal a principal square root.`
+            ],
+            steps: [
+              { title: 'Square Both Sides', math: `${sqLeft} = (x − ${k})<sup>2</sup> ⇒ (x − ${rExt})(x − ${rValid}) = 0`, why: `Candidate roots are x = ${rExt} and x = ${rValid}.` },
+              { title: `Check x = ${rExt} in Original Equation`, math: `${M.rad(rExt - c)} = ${rExt} − ${k} ⇒ ${Math.abs(rExt - k)} = ${rExt - k} (False)`, why: `x = ${rExt} satisfies the squared equation but does not satisfy the original equation.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 6: Single-Select MC (f(x) = g(x) Student Reasoning)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q6',
+        number: 6,
+        skillTag: 'Systems & Intersections',
+        format: 'mc',
+        guideKey: 'systems',
+        generate(rng, isOriginal) {
+          let h, k, x1, x2, y1, y2;
+          if (isOriginal) {
+            // f(x) = |x + 4|, g(x) = -x^2 + 6 -> intersections (-2, 2) and (1, 5)
+            h = -4; k = 6; x1 = -2; x2 = 1; y1 = 2; y2 = 5;
+          } else {
+            // Choose x1 < 0 < x2 with x2 != |x1| so |x - h| = -x^2 + k has clean integer intersections
+            x1 = -randInt(rng, 2, 3);
+            x2 = randInt(rng, 1, 2);
+            if (Math.abs(x1) === x2) x2 += 1;
+            // Want |x1 - h| + x1^2 = |x2 - h| + x2^2; pick h <= x1 so both |x - h| = x - h
+            h = x1 - randInt(rng, 1, 3);
+            // x1 - h + x1^2 = x2 - h + x2^2 doesn't hold for same branch; use h between x1 and x2:
+            // (h - x1) + x1^2 = (x2 - h) + x2^2 => 2h = x1 + x2 + x2^2 - x1^2
+            const num = x1 + x2 + x2 * x2 - x1 * x1;
+            if (num % 2 !== 0) x2 += 1;
+            h = (x1 + x2 + x2 * x2 - x1 * x1) / 2;
+            y1 = Math.abs(x1 - h);
+            y2 = Math.abs(x2 - h);
+            k = y1 + x1 * x1;
+          }
+          const hExpr = h === 0 ? 'x' : h > 0 ? `x − ${h}` : `x + ${Math.abs(h)}`;
+          const names = isOriginal
+            ? ['Linda', 'Paul', 'Ashley', 'Mathew']
+            : shuffleArray(rng, ['Jordan', 'Taylor', 'Elena', 'Marcus']);
+
+          const cA = `${names[0]}, because the solutions are the x-values of the points of intersection of the graphs of f(x) and g(x) but the negative solutions must be discarded because f(x) is an absolute value function.`;
+          const cB = `${names[1]}, the solutions are the y-values of the points of intersection of the graphs of f(x) and g(x) but solutions paired with negative x-values must be discarded because f(x) is an absolute value function.`;
+          const cC = `${names[2]}, the solutions are the y-values of the points of intersection of the graphs of f(x) and g(x).`;
+          const cD = `${names[3]}, the solutions are the x-values of the points of intersection of the graphs of f(x) and g(x).`;
+
+          const choices = isOriginal ? [cA, cB, cC, cD] : shuffleArray(rng, [cA, cB, cC, cD]);
+
+          return {
+            promptHtml: `<div class="math-expr space-y-2">
+              <div>A teacher gave her class two functions, f(x) = |${hExpr}| and g(x) = −x<sup>2</sup> + ${k} and asked for the solution(s) of the equation f(x) = g(x). The answers given by four students are shown below:</div>
+              <div class="p-3 rounded-xl bg-tbird-silverLight border border-tbird-silver font-semibold text-xs sm:text-sm space-y-0.5">
+                <div><strong>${names[0]}:</strong> only ${x2}</div>
+                <div><strong>${names[1]}:</strong> only ${y2}</div>
+                <div><strong>${names[2]}:</strong> ${y1} and ${y2}</div>
+                <div><strong>${names[3]}:</strong> ${x1} and ${x2}</div>
+              </div>
+              <div>Who found the solution correctly and why?</div>
+            </div>`,
+            choices,
+            correctAnswer: cD,
+            hints: [
+              `An equation in x, f(x) = g(x), is solved by the x-values where the two graphs intersect.`,
+              `Both negative and positive x-values are valid inputs to f(x) = |${hExpr}|; do not discard negative x-values!`
+            ],
+            steps: [
+              { title: 'Find Intersection Points', math: `(${x1}, ${y1}) &nbsp; and &nbsp; (${x2}, ${y2})`, why: `At x = ${x1}, f(${x1}) = ${y1} = g(${x1}); at x = ${x2}, f(${x2}) = ${y2} = g(${x2}).` },
+              { title: 'Select the x-Values', math: `x = ${x1} &nbsp; and &nbsp; x = ${x2}`, why: `Solutions to f(x) = g(x) are all x-coordinates of intersection (both negative and positive), so ${names[3]} is correct.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 7: Single-Select MC + Graph (Average Rate of Change on [2, 5])
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q7',
+        number: 7,
+        skillTag: 'Average Rate of Change',
+        format: 'mc',
+        guideKey: 'aroc',
+        generate(rng, isOriginal) {
+          let y2, y5;
+          if (isOriginal) { y2 = 15; y5 = 5; }
+          else {
+            y2 = pickOne(rng, [15, 20, 25]);
+            y5 = pickOne(rng, [0, 5, 10]);
+            if (y5 === y2) y5 = 5;
+          }
+          const dy = y5 - y2; // over dx = 5 - 2 = 3
+          const correctChoice = formatFracHtml(dy, 3);
+          const d1 = `${dy}`;
+          const d2 = `${Math.round(dy / 2)}`;
+          const d3 = formatFracHtml(3, dy);
+          const rawChoices = [d1, d2, correctChoice, d3];
+          const choices = isOriginal ? [`−10`, `−5`, `−${M.frac(10, 3)}`, `−${M.frac(3, 10)}`] : shuffleArray(rng, [...new Set(rawChoices)]);
+          if (choices.length < 4) choices.push(`${Math.abs(dy)}`);
+
+          const graphHtml = buildSvgGrid({
+            xMin: 0, xMax: 5, xStep: 1, yMin: 0, yMax: 25, yStep: 5, xLabel: 'x', yLabel: 'f(x)',
+            pathsHtml: (toX, toY) => {
+              const curveD = sampleCurvePath(x => y5 + (y2 - y5) * Math.pow((5 - x) / 2, 2.2), 3, 5, toX, toY, 0, 25, 40);
+              return `
+                <line x1="${toX(0)}" y1="${toY(0)}" x2="${toX(2)}" y2="${toY(y2)}" stroke="#0B0D10" stroke-width="3"/>
+                <line x1="${toX(2)}" y1="${toY(y2)}" x2="${toX(3)}" y2="${toY(y2)}" stroke="#0B0D10" stroke-width="3"/>
+                <path d="${curveD}" fill="none" stroke="#0B0D10" stroke-width="3"/>
+                <circle cx="${toX(2)}" cy="${toY(y2)}" r="4.5" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+                <circle cx="${toX(5)}" cy="${toY(y5)}" r="4.5" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+              `;
+            }
+          });
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>The graph of a function f(x) is shown.</div>
+              ${graphHtml}
+              <div>What is the average rate of change of f(x) over the interval [2, 5]?</div>
+            </div>`,
+            choices,
+            correctAnswer: correctChoice,
+            hints: [
+              `Read the two endpoint points on the graph at x = 2 and x = 5: (2, ${y2}) and (5, ${y5}).`,
+              `Use the average rate of change formula: ${M.frac('f(5) − f(2)', '5 − 2')}.`
+            ],
+            steps: [
+              { title: 'Read Endpoints from Graph', math: `f(2) = ${y2}, &nbsp; f(5) = ${y5}`, why: 'Locate x = 2 and x = 5 on the horizontal axis.' },
+              { title: 'Compute Average Rate of Change', math: `${M.frac('f(5) − f(2)', '5 − 2')} = ${M.frac(`${y5} − ${y2}`, '5 − 2')} = ${correctChoice}`, why: 'Divide the change in y by the change in x.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 8: Drag-and-Drop Sentence (Linear Function from Table)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q8',
+        number: 8,
+        skillTag: 'Linear & Exponential Modeling',
+        format: 'bank-sentence',
+        guideKey: 'modeling',
+        generate(rng, isOriginal) {
+          let m, b;
+          if (isOriginal) { m = 2; b = 3; }
+          else {
+            m = randInt(rng, 2, 5);
+            do { b = randInt(rng, 1, 5); } while (b === m);
+          }
+          const xs = [-1, 4, 9, 14];
+          const rows = xs.map(x => `<tr><td>${x}</td><td>${m * x + b}</td></tr>`).join('');
+          const bank = ['1', '2', '3', '4', '5'];
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>The linear function f(x) generates the ordered pairs shown in the table.</div>
+              <table class="math-table"><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody>${rows}</tbody></table>
+              <div>Click or select the numbers below to complete the equation:</div>
+            </div>`,
+            sentenceParts: [
+              'The function that models the data in the table is f(x) = ',
+              { slot: 'DEST_1' }, ' x + ', { slot: 'DEST_2' }
+            ],
+            bank,
+            correctSlots: { DEST_1: `${m}`, DEST_2: `${b}` },
+            hints: [
+              `Find the slope m using two rows: m = ${M.frac(`(${m * 4 + b}) − (${-m + b})`, '4 − (−1)')}.`,
+              `Substitute one point (x, f(x)) into f(x) = ${m}x + b to solve for the y-intercept b.`
+            ],
+            steps: [
+              { title: 'Calculate Slope m', math: `m = ${M.frac(`${m * 4 + b} − (${-m + b})`, '4 − (−1)')} = ${M.frac(5 * m, 5)} = ${m}`, why: 'Slope is constant for any linear table.' },
+              { title: 'Find y-Intercept b', math: `${-m + b} = ${m}(−1) + b ⇒ b = ${b}`, why: `So f(x) = ${m}x + ${b}.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 9: Single-Select MC (Rational Exponents Equivalence)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q9',
+        number: 9,
+        skillTag: 'Rational Exponents',
+        format: 'mc',
+        guideKey: 'rationals',
+        generate(rng, isOriginal) {
+          if (isOriginal) {
+            const cB = `${M.rad('9')} = 9<sup>${M.frac(1, 2)}</sup>`;
+            return {
+              promptHtml: `<div class="math-expr">Choose the equation that is true.</div>`,
+              choices: [
+                `${M.rad('8', '3')} = 8<sup>${M.frac(2, 3)}</sup>`,
+                cB,
+                `${M.rad('3<sup>3</sup>', '4')} = 3<sup>${M.frac(1, 4)}</sup>`,
+                `${M.rad('5')} = 5<sup>2</sup>`
+              ],
+              correctAnswer: cB,
+              hints: [
+                `Recall that an n-th root ${M.rad('a', 'n')} equals a<sup>${M.frac(1, 'n')}</sup>.`,
+                `A square root has an unwritten index of 2.`
+              ],
+              steps: [
+                { title: 'Convert Radical to Rational Exponent', math: `${M.rad('9')} = ${M.rad('9<sup>1</sup>', '2')} = 9<sup>${M.frac(1, 2)}</sup>`, why: 'The index 2 becomes the denominator of the fractional exponent.' }
+              ]
+            };
+          }
+          const base = pickOne(rng, [4, 9, 16, 25, 36]);
+          const idx = pickOne(rng, [2, 3, 4]);
+          const correct = idx === 2
+            ? `${M.rad(`${base}`)} = ${base}<sup>${M.frac(1, 2)}</sup>`
+            : `${M.rad(`${base}`, `${idx}`)} = ${base}<sup>${M.frac(1, idx)}</sup>`;
+          const choices = shuffleArray(rng, [
+            correct,
+            `${M.rad('8', '3')} = 8<sup>${M.frac(2, 3)}</sup>`,
+            `${M.rad('7<sup>3</sup>', '4')} = 7<sup>${M.frac(4, 3)}</sup>`,
+            `${M.rad('11')} = 11<sup>2</sup>`
+          ]);
+          return {
+            promptHtml: `<div class="math-expr">Choose the equation that is true.</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [`Remember ${M.rad('a<sup>m</sup>', 'n')} = a<sup>${M.frac('m', 'n')}</sup>.`],
+            steps: [{ title: 'Apply Rational Exponent Definition', math: correct, why: 'The root index goes in the denominator of the exponent.' }]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 10: Single-Select MC (Sum of Polynomials)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q10',
+        number: 10,
+        skillTag: 'Polynomial Operations',
+        format: 'mc',
+        guideKey: 'factoring',
+        generate(rng, isOriginal) {
+          let a1, b1, c1, a2, b2, c2;
+          if (isOriginal) { a1 = 3; b1 = 2; c1 = 1; a2 = 1; b2 = -4; c2 = 5; }
+          else {
+            a1 = randInt(rng, 2, 6); b1 = randInt(rng, 1, 7); c1 = randInt(rng, 1, 7);
+            a2 = randInt(rng, 1, 5); b2 = -randInt(rng, 2, 8); c2 = randInt(rng, 1, 8);
+            if (b1 + b2 === 0) b2 -= 1;
+          }
+          const sumA = a1 + a2, sumB = b1 + b2, sumC = c1 + c2;
+          const correct = M.poly([{ c: sumA, v: 'x<sup>2</sup>' }, { c: sumB, v: 'x' }, { c: sumC, v: '' }]);
+          const d1 = M.poly([{ c: sumA, v: 'x<sup>2</sup>' }, { c: Math.abs(sumB), v: 'x' }, { c: sumC, v: '' }]);
+          const d2 = M.poly([{ c: Math.max(1, a1 - a2), v: 'x<sup>2</sup>' }, { c: b1 - b2, v: 'x' }, { c: c1 - c2, v: '' }]);
+          const d3 = M.poly([{ c: a1, v: 'x<sup>2</sup>' }, { c: sumB, v: 'x' }, { c: sumC, v: '' }]);
+          const choices = isOriginal ? [correct, d1, d2, d3] : shuffleArray(rng, [correct, d1, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr">Which of the following expressions correctly represents the sum of polynomials (${M.poly([{ c: a1, v: 'x<sup>2</sup>' }, { c: b1, v: 'x' }, { c: c1, v: '' }])}) and (${M.poly([{ c: a2, v: 'x<sup>2</sup>' }, { c: b2, v: 'x' }, { c: c2, v: '' }])})?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [`Combine like terms: add the x<sup>2</sup> coefficients, the x coefficients, and the constants.`],
+            steps: [
+              { title: 'Group Like Terms', math: `(${a1} + ${a2})x<sup>2</sup> + (${b1} + (${b2}))x + (${c1} + ${c2})`, why: 'Only terms with identical variable powers combine.' },
+              { title: 'Simplify', math: correct, why: 'Combine each pair of coefficients.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 11: Single-Select MC (Equivalent Exponential Form)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q11',
+        number: 11,
+        skillTag: 'Exponent Rules',
+        format: 'mc',
+        guideKey: 'exponents',
+        generate(rng, isOriginal) {
+          const num = isOriginal ? 3 : randInt(rng, 2, 5);
+          const den = isOriginal ? 4 : num + randInt(rng, 1, 4);
+          const base = isOriginal ? 100 : pickOne(rng, [50, 100, 200, 500]);
+          const k = isOriginal ? 4 : pickOne(rng, [3, 4, 5, 12]);
+
+          const correct = `${M.frac(num, den)}(${base}<sup>${k}</sup>)<sup>(${M.frac('x', k)})</sup>`;
+          const d1 = `${M.frac(num, den)}(${base}<sup>${k}</sup>)<sup>(${k}x)</sup>`;
+          const d2 = `${M.frac(num, den)}(x)<sup>${base}</sup>`;
+          const d3 = `(${M.frac(num, den)})<sup>x</sup> × (${base})<sup>x</sup>`;
+          const choices = isOriginal ? [correct, d1, d2, d3] : shuffleArray(rng, [correct, d1, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr">Which of the following expressions is equivalent to ${M.frac(num, den)}(${base})<sup>x</sup> ?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [`Use the Power of a Power rule: (b<sup>${k}</sup>)<sup>x/${k}</sup> = b<sup>${k} · (x/${k})</sup> = b<sup>x</sup>.`],
+            steps: [
+              { title: 'Apply Power of a Power', math: `(${base}<sup>${k}</sup>)<sup>(${M.frac('x', k)})</sup> = ${base}<sup>${k} · ${M.frac('x', k)}</sup> = ${base}<sup>x</sup>`, why: `Multiplying exponents ${k} · (x/${k}) leaves x.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 12: Single-Select MC + Table & 4 Graphs (Quadratic Symmetry & Min)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q12',
+        number: 12,
+        skillTag: 'Quadratic Graphs & Features',
+        format: 'mc',
+        guideKey: 'quadratics',
+        generate(rng, isOriginal) {
+          const h = isOriginal ? 2 : pickOne(rng, [-3, -2, 2, 3]);
+          // Build symmetric table around x = h with a maximum
+          const tableXs = [h - 3, h - 2, h - 1, h, h + 1, h + 2, h + 3];
+          const tableYs = tableXs.map(x => 20 - 2.5 * (x - h) * (x - h));
+          const rows = tableXs.map((x, idx) => `<tr><td>${x}</td><td>${Math.round(tableYs[idx])}</td></tr>`).join('');
+
+          const makeParabolaSvg = (vx, vy, a) => buildSvgGrid({
+            width: 240, height: 190, xMin: -10, xMax: 10, xStep: 2, yMin: -50, yMax: 50, yStep: 10,
+            pathsHtml: (toX, toY) => {
+              const d = sampleCurvePath(x => a * (x - vx) * (x - vx) + vy, -10, 10, toX, toY, -50, 50, 80);
+              return `<path d="${d}" fill="none" stroke="#0B0D10" stroke-width="2.6"/>`;
+            }
+          });
+
+          // Choice A: same axis x = h, opens down (maximum)
+          const gA = makeParabolaSvg(h, 36, -6);
+          // Choice B: opposite axis x = -h, opens up (minimum)
+          const gB = makeParabolaSvg(-h, -20, 6);
+          // Choice C: shifted axis x = -2h, opens up (minimum)
+          const gC = makeParabolaSvg(-2 * h, 20, 6);
+          // Choice D (Correct): same axis x = h, opens up (minimum)
+          const gD = makeParabolaSvg(h, -45, 7);
+
+          const map = isOriginal
+            ? [
+                { label: 'Graph A (Vertex at x = 2, opens down)', svg: gA, ok: false },
+                { label: 'Graph B (Vertex at x = −2, opens up)', svg: gB, ok: false },
+                { label: 'Graph C (Vertex at x = −4, opens up)', svg: gC, ok: false },
+                { label: 'Graph D (Vertex at x = 2, opens up)', svg: gD, ok: true }
+              ]
+            : shuffleArray(rng, [
+                { label: `Opens downward at x = ${h}`, svg: gA, ok: false },
+                { label: `Opens upward at x = ${-h}`, svg: gB, ok: false },
+                { label: `Opens upward at x = ${-2 * h}`, svg: gC, ok: false },
+                { label: `Opens upward at x = ${h}`, svg: gD, ok: true }
+              ]);
+
+          const choices = map.map(m => `<div class="space-y-1.5"><div class="text-xs font-bold">${m.label}</div>${m.svg}</div>`);
+          const correctChoice = choices[map.findIndex(m => m.ok)];
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>The coordinates of a function f(x) are shown in the table.</div>
+              <table class="math-table"><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody>${rows}</tbody></table>
+              <div>Which graph represents a function with the <strong>same axis of symmetry</strong> as f(x) but with a <strong>minimum</strong> instead of a maximum?</div>
+            </div>`,
+            choices,
+            correctAnswer: correctChoice,
+            hints: [
+              `Look at the symmetry in the table: f(x) reaches its highest value (20) at x = ${h}, so the axis of symmetry is x = ${h}.`,
+              `A quadratic function with a minimum opens upward (U-shape) and has its lowest point on the line x = ${h}.`
+            ],
+            steps: [
+              { title: 'Identify Axis of Symmetry from Table', math: `x = ${h}`, why: `The y-values mirror symmetrically around x = ${h}.` },
+              { title: 'Match Opening Direction', math: `\\text{Vertex at } x = ${h}, \\text{ opening upward}`, why: 'Opening upward creates a minimum instead of a maximum.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 13: Short-Answer Numeric Box (Rational Exponents Product)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q13',
+        number: 13,
+        skillTag: 'Rational Exponents',
+        format: 'numeric',
+        guideKey: 'rationals',
+        boxPrefix: 'm =',
+        inputPlaceholder: 'Enter value for m',
+        generate(rng, isOriginal) {
+          let den, p1, p2;
+          if (isOriginal) { den = 4; p1 = 3; p2 = 25; } // (3 + 25)/4 = 7
+          else {
+            den = pickOne(rng, [3, 4, 5, 6]);
+            p1 = randInt(rng, 1, den - 1);
+            const targetM = randInt(rng, 3, 9);
+            p2 = targetM * den - p1;
+          }
+          const ansM = (p1 + p2) / den;
+
+          return {
+            promptHtml: `<div class="math-expr">If the expression x<sup>${M.frac(p1, den)}</sup> · ${M.rad(`x<sup>${p2}</sup>`, `${den}`)} is equivalent to x<sup>m</sup>, what must be the value of m?<br/><span class="text-xs text-neutral-500">Enter your answer in the box.</span></div>`,
+            correctAnswer: `${ansM}`,
+            acceptedEquivalents: [`${ansM}`, `m=${ansM}`],
+            hints: [
+              `Rewrite ${M.rad(`x<sup>${p2}</sup>`, `${den}`)} using a rational exponent: x<sup>${M.frac(p2, den)}</sup>.`,
+              `Multiply powers with the same base x by adding the exponents: ${M.frac(p1, den)} + ${M.frac(p2, den)}.`
+            ],
+            steps: [
+              { title: 'Convert Radical to Fractional Exponent', math: `${M.rad(`x<sup>${p2}</sup>`, `${den}`)} = x<sup>${M.frac(p2, den)}</sup>`, why: `The ${den}-th root becomes denominator ${den}.` },
+              { title: 'Add Exponents', math: `x<sup>${M.frac(p1, den)}</sup> · x<sup>${M.frac(p2, den)}</sup> = x<sup>${M.frac(`${p1} + ${p2}`, den)}</sup> = x<sup>${M.frac(p1 + p2, den)}</sup> = x<sup>${ansM}</sup>`, why: `So m = ${ansM}.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 14: Single-Select MC (Perfect Square Trinomial Structure)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q14',
+        number: 14,
+        skillTag: 'Factoring & Structure',
+        format: 'mc',
+        guideKey: 'factoring',
+        generate(rng, isOriginal) {
+          let exp2, rootC;
+          if (isOriginal) { exp2 = 16; rootC = 3; } // x^16 + 6x^8 + 9 = (x^8 + 3)^2
+          else {
+            exp2 = pickOne(rng, [8, 12, 16, 20]);
+            rootC = pickOne(rng, [2, 3, 4, 5]);
+          }
+          const c = rootC * rootC;
+          const m = 2 * rootC;
+          const n = exp2 / 2;
+
+          const correct = `m = ${m} and n = ${n}`;
+          const d1 = `m = ${rootC + 1} and n = ${Math.round(Math.sqrt(exp2)) || 4}`;
+          const d2 = `m = ${rootC + 1} and n = ${n}`;
+          const d3 = `m = ${m} and n = ${Math.round(Math.sqrt(exp2)) || 4}`;
+          const choices = isOriginal ? [d1, d2, d3, correct] : shuffleArray(rng, [d1, d2, d3, correct]);
+
+          return {
+            promptHtml: `<div class="math-expr">Find the values of m and n in the trinomial x<sup>${exp2}</sup> + mx<sup>n</sup> + ${c} so that it can be factored as a perfect square of the form (x<sup>n</sup> + a)<sup>2</sup>.</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Expand (x<sup>n</sup> + a)<sup>2</sup> = x<sup>2n</sup> + 2ax<sup>n</sup> + a<sup>2</sup>.`,
+              `Match 2n = ${exp2} to find n, and a<sup>2</sup> = ${c} to find a and m = 2a.`
+            ],
+            steps: [
+              { title: 'Match Exponent 2n', math: `2n = ${exp2} ⇒ n = ${n}`, why: 'Squaring x^n multiplies the exponent by 2.' },
+              { title: 'Match Constant and Middle Coefficient', math: `a<sup>2</sup> = ${c} ⇒ a = ${rootC}, &nbsp; m = 2a = ${m}`, why: `(x<sup>${n}</sup> + ${rootC})<sup>2</sup> = x<sup>${exp2}</sup> + ${m}x<sup>${n}</sup> + ${c}.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 15: Single-Select MC (Remainder & Factor Theorem)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q15',
+        number: 15,
+        skillTag: 'Remainder & Factor Theorem',
+        format: 'mc',
+        guideKey: 'remainder',
+        generate(rng, isOriginal) {
+          let rZero, rOther;
+          if (isOriginal) { rZero = -4; rOther = 4; }
+          else {
+            rZero = pickOne(rng, [-6, -5, -4, -3, 3, 5, 6]);
+            rOther = -rZero;
+          }
+          const v1 = randInt(rng, 1, 6);
+          const v2 = randInt(rng, 1, 5);
+          const v0 = -randInt(rng, 2, 9);
+
+          const correct = rZero < 0 ? `(x + ${Math.abs(rZero)})` : `(x − ${rZero})`;
+          const wrongSign = rZero < 0 ? `(x − ${Math.abs(rZero)})` : `(x + ${rZero})`;
+          const dOther = rOther < 0 ? `(x − ${Math.abs(rOther)})` : `(x + ${rOther})`;
+          const choices = isOriginal
+            ? [`(x + 8)`, `(x + 4)`, `(x − 4)`, `(x + 0)`]
+            : shuffleArray(rng, [correct, wrongSign, `(x + ${Math.abs(rZero) + 2})`, `(x + 0)`]);
+
+          return {
+            promptHtml: `<div class="math-expr space-y-2">
+              <div>The remainder theorem states that the remainder from p(x) divided by (x − a) is equal to p(a). Therefore, if p(a) = 0 the remainder is 0, which means that (x − a) is a factor of p(x).</div>
+              <div>Consider a polynomial p(x), such that p(${rZero * 2}) = ${v1}, <strong>p(${rZero}) = 0</strong>, p(${rOther}) = ${v2}, and p(0) = ${v0}.</div>
+              <div>Use the remainder theorem to determine which of these is a factor of p(x).</div>
+            </div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Look for the input a where p(a) = 0.`,
+              `Since p(${rZero}) = 0, the factor is (x − (${rZero})) = ${correct}.`
+            ],
+            steps: [
+              { title: 'Identify Zero Output', math: `p(${rZero}) = 0`, why: 'A remainder of 0 indicates a factor.' },
+              { title: 'Write Factor Form (x − a)', math: `x − (${rZero}) = ${correct}`, why: 'Subtracting a negative turns into addition.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 16: Drag-and-Drop / Matching 4 Graphs to Factored Quadratics
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q16',
+        number: 16,
+        skillTag: 'Polynomial Zeros & Graphs',
+        format: 'bank-sentence',
+        guideKey: 'zeros',
+        generate(rng, isOriginal) {
+          const r1 = isOriginal ? 4 : randInt(rng, 2, 4);
+          const r2 = isOriginal ? 5 : r1 + randInt(rng, 1, 2);
+
+          const eqs = [
+            `p(x) = (x + ${r1})(x + ${r2})`, // roots -r1, -r2
+            `q(x) = (x + ${r1})(x − ${r2})`, // roots -r1, +r2
+            `r(x) = (x − ${r1})(x − ${r2})`, // roots +r1, +r2
+            `s(x) = (x − ${r1})(x + ${r2})`  // roots +r1, -r2
+          ];
+
+          const miniGraph = (xA, xB, title) => buildSvgGrid({
+            width: 210, height: 165, xMin: -8, xMax: 8, xStep: 4, yMin: -25, yMax: 25, yStep: 25,
+            pathsHtml: (toX, toY) => {
+              const d = sampleCurvePath(x => (x - xA) * (x - xB), -8, 8, toX, toY, -25, 25, 60);
+              return `
+                <path d="${d}" fill="none" stroke="#0B0D10" stroke-width="2.5"/>
+                <circle cx="${toX(xA)}" cy="${toY(0)}" r="4" fill="#7CC5F2" stroke="#0B0D10" stroke-width="1.8"/>
+                <circle cx="${toX(xB)}" cy="${toY(0)}" r="4" fill="#7CC5F2" stroke="#0B0D10" stroke-width="1.8"/>
+                <text x="${toX(xA)}" y="${toY(0) + 14}" text-anchor="middle" font-size="10" font-weight="900" fill="#0369A1">${xA}</text>
+                <text x="${toX(xB)}" y="${toY(0) + 14}" text-anchor="middle" font-size="10" font-weight="900" fill="#0369A1">${xB}</text>
+              `;
+            }
+          });
+
+          return {
+            promptHtml: `<div class="math-expr space-y-2">
+              <div>Match each equation to its graph (by x-intercepts):</div>
+              <div class="p-3 rounded-xl bg-tbird-silverLight border border-tbird-silver font-bold text-xs sm:text-sm grid grid-cols-1 sm:grid-cols-2 gap-1">
+                ${eqs.map(e => `<div>${e}</div>`).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="p-2.5 rounded-xl border border-tbird-silver bg-white"><div class="text-xs font-black mb-1">DEST_1 (x-intercepts: −${r1} and ${r2})</div>${miniGraph(-r1, r2)}</div>
+                <div class="p-2.5 rounded-xl border border-tbird-silver bg-white"><div class="text-xs font-black mb-1">DEST_2 (x-intercepts: −${r2} and ${r1})</div>${miniGraph(-r2, r1)}</div>
+                <div class="p-2.5 rounded-xl border border-tbird-silver bg-white"><div class="text-xs font-black mb-1">DEST_3 (x-intercepts: −${r2} and −${r1})</div>${miniGraph(-r2, -r1)}</div>
+                <div class="p-2.5 rounded-xl border border-tbird-silver bg-white"><div class="text-xs font-black mb-1">DEST_4 (x-intercepts: ${r1} and ${r2})</div>${miniGraph(r1, r2)}</div>
+              </div>
+            </div>`,
+            sentenceParts: [
+              'Graph 1: ', { slot: 'DEST_1' }, ' &nbsp;|&nbsp; Graph 2: ', { slot: 'DEST_2' },
+              '<br/>Graph 3: ', { slot: 'DEST_3' }, ' &nbsp;|&nbsp; Graph 4: ', { slot: 'DEST_4' }
+            ],
+            bank: eqs,
+            correctSlots: {
+              DEST_1: eqs[1], // (x + r1)(x - r2) -> -r1, r2
+              DEST_2: eqs[3], // (x - r1)(x + r2) -> r1, -r2
+              DEST_3: eqs[0], // (x + r1)(x + r2) -> -r1, -r2
+              DEST_4: eqs[2]  // (x - r1)(x - r2) -> r1, r2
+            },
+            hints: [
+              `A factor (x − c) creates an x-intercept at x = +c, while (x + c) creates an x-intercept at x = −c.`
+            ],
+            steps: [
+              { title: 'Match Factors to x-Intercepts', math: `DEST_1: ${eqs[1]}, &nbsp; DEST_2: ${eqs[3]}, &nbsp; DEST_3: ${eqs[0]}, &nbsp; DEST_4: ${eqs[2]}`, why: 'Set each factor equal to 0 to verify the signs of the x-intercepts.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 17: Single-Select MC (Solutions & Extraneous of Radical Eq)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q17',
+        number: 17,
+        skillTag: 'Radical Equations',
+        format: 'mc',
+        guideKey: 'radicals',
+        generate(rng, isOriginal) {
+          let m, c, k, rExt, rValid;
+          if (isOriginal) {
+            // sqrt(3x - 2) = x - 2 => 3x - 2 = x^2 - 4x + 4 => x^2 - 7x + 6 = 0 => x = 1 (ext), x = 6 (valid)
+            m = 3; c = -2; k = 2; rExt = 1; rValid = 6;
+          } else {
+            k = randInt(rng, 2, 5);
+            rExt = randInt(rng, 1, k - 1);
+            rValid = k + randInt(rng, 2, 5);
+            // (x - rExt)(x - rValid) = x^2 - (rExt+rValid)x + rExt*rValid = (x - k)^2 - (mx + c)
+            // => m = rExt + rValid - 2k, c = k^2 - rExt*rValid
+            m = rExt + rValid - 2 * k;
+            if (m <= 1) { rValid += (2 - m); m = rExt + rValid - 2 * k; }
+            c = k * k - rExt * rValid;
+          }
+
+          const correct = 'The equation has one solution and one extraneous solution.';
+          const choices = [
+            'The equation has no solution.',
+            correct,
+            'The equation has two extraneous solutions.',
+            'The equation has two solutions.'
+          ];
+
+          return {
+            promptHtml: `<div class="math-expr">Which statement about the equation ${M.rad(`${m}x${M.signed(c)}`)} = x − ${k} is true?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Square both sides to form a quadratic equation, then factor to find two candidate solutions.`,
+              `Plug both candidates back into ${M.rad(`${m}x${M.signed(c)}`)} = x − ${k}: one makes x − ${k} negative (extraneous), and the other works!`
+            ],
+            steps: [
+              { title: 'Square Both Sides & Factor', math: `${m}x${M.signed(c)} = (x − ${k})<sup>2</sup> ⇒ (x − ${rExt})(x − ${rValid}) = 0`, why: `Candidates are x = ${rExt} and x = ${rValid}.` },
+              { title: 'Check Both Candidates', math: `x = ${rExt} ⇒ ${rExt} − ${k} = ${rExt - k} < 0 (\\text{Extraneous}); &nbsp; x = ${rValid} ⇒ ${M.rad(m*rValid + c)} = ${rValid - k} (\\text{Valid})`, why: 'One valid solution and one extraneous solution.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 18: Single-Select MC + Graph (Solutions of f(x) = g(x))
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q18',
+        number: 18,
+        skillTag: 'Systems & Intersections',
+        format: 'mc',
+        guideKey: 'systems',
+        generate(rng, isOriginal) {
+          let h, x1, x2, y1, y2, m, b;
+          if (isOriginal) {
+            // g(x) = (x - 2)^2, f(x) = x + 10 -> intersections (-1, 9) and (6, 16)
+            h = 2; x1 = -1; x2 = 6; y1 = 9; y2 = 16; m = 1; b = 10;
+          } else {
+            h = pickOne(rng, [-2, 0, 2]);
+            x1 = h - 3;
+            x2 = h + 4;
+            y1 = (x1 - h) * (x1 - h);
+            y2 = (x2 - h) * (x2 - h);
+            m = (y2 - y1) / (x2 - x1);
+            b = y1 - m * x1;
+          }
+
+          const graphHtml = buildSvgGrid({
+            xMin: -20, xMax: 20, xStep: 4, yMin: -20, yMax: 20, yStep: 4,
+            pathsHtml: (toX, toY) => {
+              const paraD = sampleCurvePath(x => (x - h) * (x - h), -10, 10, toX, toY, -20, 20, 80);
+              const lineD = sampleCurvePath(x => m * x + b, -20, 20, toX, toY, -20, 20, 20);
+              return `
+                <path d="${paraD}" fill="none" stroke="#0B0D10" stroke-width="2.8"/>
+                <path d="${lineD}" fill="none" stroke="#0369A1" stroke-width="2.5"/>
+                <circle cx="${toX(x1)}" cy="${toY(y1)}" r="4.5" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+                <circle cx="${toX(x2)}" cy="${toY(y2)}" r="4.5" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+              `;
+            }
+          });
+
+          const correct = `${x1} and ${x2}`;
+          const dY = `${y1} and ${y2}`;
+          const d1 = `${x2} and ${b}`;
+          const d2 = `${-b} and ${h}`;
+          const choices = isOriginal ? [dY, d1, correct, d2] : shuffleArray(rng, [dY, d1, correct, d2]);
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>The graphs of the equations y = f(x) and y = g(x) are shown below.</div>
+              ${graphHtml}
+              <div>What are the solutions of the equation f(x) = g(x)?</div>
+            </div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Find the two points where the line f(x) and parabola g(x) cross: (${x1}, ${y1}) and (${x2}, ${y2}).`,
+              `The solutions of f(x) = g(x) are the x-coordinates (not the y-coordinates).`
+            ],
+            steps: [
+              { title: 'Locate Points of Intersection', math: `(${x1}, ${y1}) &nbsp; and &nbsp; (${x2}, ${y2})`, why: 'Both curves pass through these two points.' },
+              { title: 'Read the x-Coordinates', math: `x = ${x1} &nbsp; and &nbsp; x = ${x2}`, why: 'The equation is in terms of x.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 19: Short-Answer Box (Average Rate of Change from Table)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q19',
+        number: 19,
+        skillTag: 'Average Rate of Change',
+        format: 'numeric',
+        guideKey: 'aroc',
+        boxPrefix: 'AROC =',
+        inputPlaceholder: 'Enter simplified fraction or number',
+        generate(rng, isOriginal) {
+          let y5, y25;
+          if (isOriginal) { y5 = 35; y25 = 75; } // (75 - 35)/20 = 2
+          else {
+            y5 = randInt(rng, 15, 40);
+            const step = pickOne(rng, [20, 30, 40, 50, 60]);
+            y25 = y5 + step;
+          }
+          const ansPlain = formatFracPlain(y25 - y5, 20);
+          const ansHtml = formatFracHtml(y25 - y5, 20);
+          const rows = `
+            <tr><td>0</td><td>${Math.max(0, y5 - 25)}</td></tr>
+            <tr><td>5</td><td>${y5}</td></tr>
+            <tr><td>10</td><td>${Math.round((y5 + y25) / 2) - 5}</td></tr>
+            <tr><td>15</td><td>${Math.round((y5 + y25) / 2) + 5}</td></tr>
+            <tr><td>25</td><td>${y25}</td></tr>
+          `;
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>The table below shows the values of the function f(x) for different values of x.</div>
+              <table class="math-table"><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody>${rows}</tbody></table>
+              <div>What is the average rate of change in f(x) between x = 5 and x = 25? Please simplify your answer.</div>
+            </div>`,
+            correctAnswer: ansPlain,
+            acceptedEquivalents: [ansPlain],
+            hints: [
+              `Use the rows for x = 5 and x = 25: f(5) = ${y5} and f(25) = ${y25}.`,
+              `Compute ${M.frac(`${y25} − ${y5}`, '25 − 5')} and simplify.`
+            ],
+            steps: [
+              { title: 'Set Up Difference Quotient', math: `${M.frac('f(25) − f(5)', '25 − 5')} = ${M.frac(`${y25} − ${y5}`, '20')} = ${ansHtml}`, why: 'Divide the change in f(x) by 25 − 5 = 20.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 20: Single-Select MC (Exponential Function from Table)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q20',
+        number: 20,
+        skillTag: 'Linear & Exponential Modeling',
+        format: 'mc',
+        guideKey: 'modeling',
+        generate(rng, isOriginal) {
+          const a = isOriginal ? 3 : pickOne(rng, [2, 3, 4, 5]);
+          const r = isOriginal ? 2 : pickOne(rng, [2, 3]);
+          const rows = [0, 1, 2, 3, 4, 5].map(x => `<tr><td>${x}</td><td>${a * Math.pow(r, x)}</td></tr>`).join('');
+
+          const correct = `f(x) = ${a} · ${r}<sup>x</sup>, because the common ratio is ${r} and f(0) = ${a}.`;
+          const d1 = `f(x) = ${r} · ${a}<sup>x</sup>, because the common ratio is ${r} and f(0) = ${a}.`;
+          const d2 = `f(x) = ${a} + ${r}x, because the common difference is ${r} and f(0) = ${a}.`;
+          const d3 = `f(x) = ${a} + ${a * (r - 1)}x, because the common difference is ${a * (r - 1)} and f(0) = ${a}.`;
+          const choices = isOriginal ? [correct, d1, d2, d3] : shuffleArray(rng, [correct, d1, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>The data below shows the coordinates of the points on the graph of a function.</div>
+              <table class="math-table"><thead><tr><th>x</th><th>y</th></tr></thead><tbody>${rows}</tbody></table>
+              <div>Which function can be used to model the data and why?</div>
+            </div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Check how y changes each time x increases by 1: each y-value is multiplied by ${r} (a common ratio).`,
+              `In f(x) = a · b<sup>x</sup>, a is the initial value f(0) = ${a}, and b is the common ratio ${r}.`
+            ],
+            steps: [
+              { title: 'Identify Initial Value & Common Ratio', math: `f(0) = ${a}, &nbsp; b = ${M.frac(a * r, a)} = ${r}`, why: 'Constant multiplicative growth indicates an exponential model f(x) = a · b^x.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 21: Single-Select MC (Simplify (b^(1/n))^n)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q21',
+        number: 21,
+        skillTag: 'Rational Exponents',
+        format: 'mc',
+        guideKey: 'rationals',
+        generate(rng, isOriginal) {
+          const base = isOriginal ? 3 : pickOne(rng, [2, 3, 5, 7]);
+          const n = isOriginal ? 4 : pickOne(rng, [3, 4, 5]);
+          const correct = `${base}`;
+          const choices = isOriginal
+            ? [`${M.rad(`${base}`, '4')}`, `81`, `3<sup>${M.frac(4, 4)}</sup>`, `3`]
+            : shuffleArray(rng, [`${M.rad(`${base}`, `${n}`)}`, `${Math.pow(base, n)}`, `${base}<sup>${M.frac(n, n)}</sup>`, correct]);
+
+          return {
+            promptHtml: `<div class="math-expr">Write the expression in simplest form: ( ${base}<sup>${M.frac(1, n)}</sup> )<sup>${n}</sup></div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [`Multiply exponents: (${base}<sup>1/${n}</sup>)<sup>${n}</sup> = ${base}<sup>(1/${n}) · ${n}</sup> = ${base}<sup>1</sup>.`],
+            steps: [
+              { title: 'Apply Power of a Power', math: `(${base}<sup>${M.frac(1, n)}</sup>)<sup>${n}</sup> = ${base}<sup>${M.frac(n, n)}</sup> = ${base}<sup>1</sup> = ${base}`, why: 'Simplest form evaluates to the integer ' + base + '.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 22: Drag-and-Drop / Pill Choice ((P(x) + Q(x)) * (P(x) - Q(x)))
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q22',
+        number: 22,
+        skillTag: 'Polynomial Operations',
+        format: 'mc',
+        guideKey: 'factoring',
+        generate(rng, isOriginal) {
+          let p2, p1, p0, q2, q1, q0;
+          if (isOriginal) { p2 = 2; p1 = 3; p0 = -4; q2 = 1; q1 = -1; q0 = 2; }
+          else {
+            p2 = randInt(rng, 2, 4); p1 = randInt(rng, 2, 5); p0 = -randInt(rng, 2, 5);
+            q2 = 1; q1 = -randInt(rng, 1, 3); q0 = randInt(rng, 1, 4);
+          }
+          const sumStr = M.poly([{ c: p2 + q2, v: 'x<sup>2</sup>' }, { c: p1 + q1, v: 'x' }, { c: p0 + q0, v: '' }]);
+          const diffStr = M.poly([{ c: p2 - q2, v: 'x<sup>2</sup>' }, { c: p1 - q1, v: 'x' }, { c: p0 - q0, v: '' }]);
+          const wrongDiff1 = M.poly([{ c: p2 - q2, v: 'x<sup>2</sup>' }, { c: p1 - q1, v: 'x' }, { c: p0 + q0, v: '' }]);
+          const wrongDiff2 = M.poly([{ c: p2 - q2, v: 'x<sup>2</sup>' }, { c: p1 + q1, v: 'x' }, { c: p0 - q0, v: '' }]);
+          const wrongSum = M.poly([{ c: p2, v: 'x<sup>2</sup>' }, { c: p1 + q1, v: 'x' }, { c: p0 + q0, v: '' }]);
+
+          const correct = `(${sumStr}) · (${diffStr})`;
+          const choices = isOriginal
+            ? [`(${sumStr}) · (${wrongDiff1})`, `(${wrongSum}) · (${diffStr})`, `(${sumStr}) · (${wrongDiff2})`, correct]
+            : shuffleArray(rng, [`(${sumStr}) · (${wrongDiff1})`, `(${wrongSum}) · (${diffStr})`, `(${sumStr}) · (${wrongDiff2})`, correct]);
+
+          return {
+            promptHtml: `<div class="math-expr">Given the polynomials P(x) = ${M.poly([{ c: p2, v: 'x<sup>2</sup>' }, { c: p1, v: 'x' }, { c: p0, v: '' }])} and Q(x) = ${M.poly([{ c: q2, v: 'x<sup>2</sup>' }, { c: q1, v: 'x' }, { c: q0, v: '' }])}, which of the following expressions correctly represents the result of (P(x) + Q(x)) · (P(x) − Q(x))?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Compute P(x) + Q(x) and P(x) − Q(x) separately.`,
+              `Remember to distribute the negative sign to EVERY term in Q(x) when finding P(x) − Q(x).`
+            ],
+            steps: [
+              { title: 'Find P(x) + Q(x)', math: `P(x) + Q(x) = ${sumStr}`, why: 'Add corresponding coefficients.' },
+              { title: 'Find P(x) − Q(x)', math: `P(x) − Q(x) = ${diffStr}`, why: 'Subtract each term of Q(x), watching double negatives.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 23: Single-Select MC (Equivalent Monthly Interest Rate)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q23',
+        number: 23,
+        skillTag: 'Exponent Rules',
+        format: 'mc',
+        guideKey: 'exponents',
+        generate(rng, isOriginal) {
+          const pct = isOriginal ? 6 : pickOne(rng, [4, 5, 6, 7, 8]);
+          const factor = (1 + pct / 100).toFixed(2);
+          const correct = `a(${factor}<sup>(${M.frac(1, 12)})</sup>)<sup>12y</sup>`;
+          const d1 = `a(${factor}<sup>(${M.frac(1, 4)})</sup>)<sup>4y</sup>`;
+          const d2 = `a(${factor}<sup>(12)</sup>)<sup>(${M.frac('y', 12)})</sup>`;
+          const d3 = M.frac(`a · (${factor})<sup>y</sup>`, '12');
+          const choices = isOriginal ? [correct, d1, d2, d3] : shuffleArray(rng, [correct, d1, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr">An expression for yearly ${pct}% interest rate can be written as a(${factor})<sup>y</sup>, where a represents the initial amount deposited and y represents the number of years. Which of the following expressions would be an accurate expression for an equivalent <strong>monthly</strong> interest rate?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `There are 12 months in 1 year, so y years equals 12y months.`,
+              `Rewrite y as ${M.frac(1, 12)} · 12y so the exponent on the monthly factor is 12y.`
+            ],
+            steps: [
+              { title: 'Rewrite Exponent y in Months', math: `a(${factor})<sup>y</sup> = a(${factor})<sup>(${M.frac(1, 12)}) · 12y</sup> = a(${factor}<sup>(${M.frac(1, 12)})</sup>)<sup>12y</sup>`, why: 'The monthly growth factor is the 12th root of the annual factor.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 24: Single-Select MC + Graph (Decreasing Interval of Parabola)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q24',
+        number: 24,
+        skillTag: 'Quadratic Graphs & Features',
+        format: 'mc',
+        guideKey: 'quadratics',
+        generate(rng, isOriginal) {
+          const h = isOriginal ? 2 : pickOne(rng, [-3, -2, 2, 3, 4]);
+          const k = isOriginal ? -1 : pickOne(rng, [-3, -2, -1]);
+
+          const graphHtml = buildSvgGrid({
+            xMin: -10, xMax: 10, xStep: 2, yMin: -10, yMax: 10, yStep: 2, xLabel: 'x', yLabel: 'f(x)',
+            pathsHtml: (toX, toY) => {
+              const d = sampleCurvePath(x => (x - h) * (x - h) + k, -10, 10, toX, toY, -10, 10, 90);
+              return `
+                <path d="${d}" fill="none" stroke="#0B0D10" stroke-width="2.8"/>
+                <circle cx="${toX(h)}" cy="${toY(k)}" r="4.5" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+              `;
+            }
+          });
+
+          const correct = `(−∞, ${h})`;
+          const dInc = `(${h}, ∞)`;
+          const dY = `(−∞, ${k})`;
+          const dRoots = `(${h - 1}, ${h + 1})`;
+          const choices = isOriginal ? [dY, dRoots, correct, dInc] : shuffleArray(rng, [dY, dRoots, correct, dInc]);
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>The graph of a function f(x) is shown.</div>
+              ${graphHtml}
+              <div>Over what interval is the function <strong>decreasing</strong>?</div>
+            </div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Trace the graph from left to right: the y-values fall until they reach the vertex at (${h}, ${k}).`,
+              `Intervals of increase/decrease always use x-values.`
+            ],
+            steps: [
+              { title: 'Identify Vertex x-Coordinate', math: `\\text{Vertex } = (${h}, ${k})`, why: 'The parabola stops decreasing and starts increasing at x = ' + h + '.' },
+              { title: 'Write Decreasing x-Interval', math: `(−∞, ${h})`, why: 'For all x < ' + h + ', the graph moves downward from left to right.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 25: Single-Select MC (Nested Radical Error Analysis)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q25',
+        number: 25,
+        skillTag: 'Rational Exponents',
+        format: 'mc',
+        guideKey: 'rationals',
+        generate(rng, isOriginal) {
+          const c = isOriginal ? 2 : pickOne(rng, [2, 3, 4, 5]);
+          const outer = isOriginal ? 3 : pickOne(rng, [3, 4, 5]);
+          const pow = isOriginal ? 6 : outer * 2;
+
+          const correct = `In step 1, the expression should be rewritten as ${M.rad(`(x − ${c})<sup>${M.frac(pow, 2)}</sup>`, `${outer}`)}.`;
+          const d1 = `In step 1, the expression should be rewritten as ${M.rad(`(x − ${c})<sup>${M.frac(2, pow)}</sup>`, `${outer}`)}.`;
+          const d2 = `In step 3, the expression should be rewritten as (x − ${c})<sup>${M.frac(M.rad('2'), '2')}</sup>.`;
+          const d3 = `In step 3, the expression should be rewritten as (x − ${c})<sup>${M.frac(1, 2)} + ${M.frac(1, 2)}</sup>.`;
+          const choices = isOriginal ? [correct, d1, d2, d3] : shuffleArray(rng, [correct, d1, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr space-y-2">
+              <div>John's work rewriting the expression ${M.rad(M.rad(`(x − ${c})<sup>${pow}</sup>`), `${outer}`)} as (x − ${c})<sup>${M.frac(1, 4)}</sup> is shown below:</div>
+              <div class="p-3 rounded-xl bg-tbird-silverLight border border-tbird-silver space-y-1 text-xs sm:text-sm">
+                <div><strong>Step 1:</strong> ${M.rad(M.rad(`(x − ${c})<sup>${pow}</sup>`), `${outer}`)} can be rewritten as ${M.rad(`(x − ${c})<sup>${M.frac(outer, pow)}</sup>`)}</div>
+                <div><strong>Step 2:</strong> ${M.rad(`(x − ${c})<sup>${M.frac(outer, pow)}</sup>`)} can be rewritten as ${M.rad(`(x − ${c})<sup>${M.frac(1, 2)}</sup>`)}</div>
+                <div><strong>Step 3:</strong> ${M.rad(`(x − ${c})<sup>${M.frac(1, 2)}</sup>`)} can be rewritten as (x − ${c})<sup>${M.frac(1, 4)}</sup></div>
+              </div>
+              <div>Where did John make his first mistake?</div>
+            </div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `The inner radical is a square root (index 2), so ${M.rad(`(x − ${c})<sup>${pow}</sup>`)} = (x − ${c})<sup>${pow}/2</sup>, not ${outer}/${pow}.`
+            ],
+            steps: [
+              { title: 'Convert Inner Square Root Correctly', math: `${M.rad(`(x − ${c})<sup>${pow}</sup>`)} = (x − ${c})<sup>${M.frac(pow, 2)}</sup>`, why: 'The power goes in the numerator and the root index (2) goes in the denominator.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 26: Single-Select MC (Factoring 4-Term Difference of Squares)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q26',
+        number: 26,
+        skillTag: 'Factoring & Structure',
+        format: 'mc',
+        guideKey: 'factoring',
+        generate(rng, isOriginal) {
+          const k = isOriginal ? 4 : pickOne(rng, [3, 4, 5, 6]);
+          const kSq = k * k;
+          const expr = `x<sup>4</sup> + 2x<sup>2</sup>y<sup>2</sup> + y<sup>4</sup> − ${kSq}`;
+
+          const correct = `(x<sup>2</sup> + y<sup>2</sup> − ${k})(x<sup>2</sup> + y<sup>2</sup> + ${k})`;
+          const d1 = `(x<sup>2</sup> − ${k}y<sup>2</sup>)(x<sup>2</sup> + ${k}y<sup>2</sup>)`;
+          const d2 = `(x<sup>2</sup> − y<sup>2</sup> − ${k})(x<sup>2</sup> − y<sup>2</sup> − ${k})`;
+          const d3 = `(x<sup>2</sup> + y<sup>2</sup> − ${k * 2})(x<sup>2</sup> − y<sup>2</sup> + 2)`;
+          const choices = isOriginal ? [d1, correct, d2, d3] : shuffleArray(rng, [d1, correct, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr">Which expression is equivalent to ${expr} ?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Group the first three terms: x<sup>4</sup> + 2x<sup>2</sup>y<sup>2</sup> + y<sup>4</sup> = (x<sup>2</sup> + y<sup>2</sup>)<sup>2</sup>.`,
+              `Now apply Difference of Squares A<sup>2</sup> − B<sup>2</sup> = (A − B)(A + B) with A = x<sup>2</sup> + y<sup>2</sup> and B = ${k}.`
+            ],
+            steps: [
+              { title: 'Factor Perfect Square Trinomial', math: `(x<sup>4</sup> + 2x<sup>2</sup>y<sup>2</sup> + y<sup>4</sup>) − ${kSq} = (x<sup>2</sup> + y<sup>2</sup>)<sup>2</sup> − ${k}<sup>2</sup>`, why: 'The first three terms form a perfect square.' },
+              { title: 'Apply Difference of Squares', math: `(x<sup>2</sup> + y<sup>2</sup> − ${k})(x<sup>2</sup> + y<sup>2</sup> + ${k})`, why: 'A² − B² = (A − B)(A + B).' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 27: Multi-Select Checkboxes (Select All Factors from Table)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q27',
+        number: 27,
+        skillTag: 'Remainder & Factor Theorem',
+        format: 'multi-select',
+        guideKey: 'remainder',
+        generate(rng, isOriginal) {
+          let zeroSet;
+          if (isOriginal) {
+            // f(-3)=0, f(-2)=-24, f(-1)=-12, f(0)=0, f(1)=0, f(2)=0, f(3)=36
+            zeroSet = [-3, 0, 1, 2];
+          } else {
+            const candidates = [-3, -2, -1, 0, 1, 2, 3];
+            zeroSet = shuffleArray(rng, candidates).slice(0, 3).sort((a, b) => a - b);
+          }
+
+          const xs = [-3, -2, -1, 0, 1, 2, 3];
+          const statements = xs.map(x => {
+            const val = zeroSet.includes(x) ? 0 : (x === -2 ? -24 : x === -1 ? -12 : x === 3 ? 36 : (x * 6 - 9));
+            return `f(${x}) = ${val}`;
+          }).join(', ');
+
+          const optionMap = [
+            { x: 3,  label: '(x − 3)' },
+            { x: 2,  label: '(x − 2)' },
+            { x: 1,  label: '(x − 1)' },
+            { x: 0,  label: 'x' },
+            { x: -1, label: '(x + 1)' },
+            { x: -2, label: '(x + 2)' },
+            { x: -3, label: '(x + 3)' }
+          ];
+
+          const correctList = optionMap.filter(o => zeroSet.includes(o.x)).map(o => o.label);
+
+          return {
+            promptHtml: `<div class="math-expr space-y-2">
+              <div>For a polynomial function f(x), ${statements}.</div>
+              <div><strong>Select all</strong> of the following which are factors of f(x):</div>
+            </div>`,
+            choices: optionMap.map(o => o.label),
+            correctAnswers: correctList,
+            hints: [
+              `By the Factor Theorem, (x − c) is a factor of f(x) whenever f(c) = 0.`,
+              `Check every input c where f(c) = 0: here c ∈ {${zeroSet.join(', ')}}.`
+            ],
+            steps: [
+              { title: 'Find All Inputs Where f(c) = 0', math: `${zeroSet.map(z => `f(${z}) = 0`).join(', ')}`, why: 'Zeros of f(x) correspond to linear factors.' },
+              { title: 'Convert Zeros to Factors', math: correctList.join(', '), why: 'Each zero c gives factor (x − c).' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 28: Single-Select MC + Cubic Graph (Zeros of Graphed Polynomial)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q28',
+        number: 28,
+        skillTag: 'Polynomial Zeros & Graphs',
+        format: 'mc',
+        guideKey: 'zeros',
+        generate(rng, isOriginal) {
+          let r1, r2, r3;
+          if (isOriginal) { r1 = -4; r2 = 1; r3 = 5; }
+          else {
+            r1 = -randInt(rng, 2, 5);
+            r2 = pickOne(rng, [-1, 1, 2]);
+            r3 = randInt(rng, 3, 6);
+          }
+
+          const graphHtml = buildSvgGrid({
+            xMin: -7, xMax: 7, xStep: 7, yMin: -40, yMax: 40, yStep: 40,
+            pathsHtml: (toX, toY) => {
+              const d = sampleCurvePath(x => 0.7 * (x - r1) * (x - r2) * (x - r3), -6.5, 6.5, toX, toY, -40, 40, 100);
+              return `
+                <path d="${d}" fill="none" stroke="#0B0D10" stroke-width="2.8"/>
+                <circle cx="${toX(r1)}" cy="${toY(0)}" r="4" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+                <circle cx="${toX(r2)}" cy="${toY(0)}" r="4" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+                <circle cx="${toX(r3)}" cy="${toY(0)}" r="4" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+                <text x="${toX(r1) - 6}" y="${toY(0) + 14}" text-anchor="end" font-size="11" font-weight="900" fill="#0B0D10">${r1}</text>
+                <text x="${toX(r2) - 4}" y="${toY(0) + 14}" text-anchor="end" font-size="11" font-weight="900" fill="#0B0D10">${r2}</text>
+                <text x="${toX(r3) + 6}" y="${toY(0) + 14}" text-anchor="start" font-size="11" font-weight="900" fill="#0B0D10">${r3}</text>
+              `;
+            }
+          });
+
+          const correct = `{${r1}, ${r2}, ${r3}}`;
+          const d1 = `{${r3}}`;
+          const d2 = `{${r2}, ${Math.abs(r1)}, ${r3}}`;
+          const d3 = `{${r1}, ${r2}}`;
+          const choices = isOriginal ? [d1, correct, d2, d3] : shuffleArray(rng, [d1, correct, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>What are the zeros of the polynomial function graphed?</div>
+              ${graphHtml}
+            </div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [`The real zeros of a graphed function are the x-values where the curve crosses the x-axis.`],
+            steps: [
+              { title: 'Read All x-Intercepts', math: `x = ${r1}, &nbsp; x = ${r2}, &nbsp; x = ${r3}`, why: 'The graph crosses the x-axis at these three points.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 29: Single-Select MC (First Algebraic Step in Radical Eq)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q29',
+        number: 29,
+        skillTag: 'Radical Equations',
+        format: 'mc',
+        guideKey: 'radicals',
+        generate(rng, isOriginal) {
+          const a = isOriginal ? 3 : randInt(rng, 2, 8);
+          const b = isOriginal ? 6 : randInt(rng, 4, 12);
+
+          const correct = `(${M.rad('x')})<sup>2</sup> = (${a} + ${b})<sup>2</sup>`;
+          const d1 = `(${M.rad('x')})<sup>2</sup> = ${a}<sup>2</sup> + ${b}<sup>2</sup>`;
+          const d2 = `(${M.rad('x')})<sup>2</sup> − ${a}<sup>2</sup> = ${b}`;
+          const d3 = `(${M.rad('x')})<sup>2</sup> − ${a} = ${b}<sup>2</sup>`;
+          const choices = isOriginal ? [d1, d2, d3, correct] : shuffleArray(rng, [d1, d2, d3, correct]);
+
+          return {
+            promptHtml: `<div class="math-expr">Which equation is a step in finding the value of x when ${M.rad('x')} − ${a} = ${b} ?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Isolate ${M.rad('x')} first by adding ${a} to both sides.`,
+              `Then square both sides as whole quantities: (${M.rad('x')})<sup>2</sup> = (${a} + ${b})<sup>2</sup>.`
+            ],
+            steps: [
+              { title: 'Isolate the Radical', math: `${M.rad('x')} = ${a} + ${b}`, why: `Add ${a} to both sides.` },
+              { title: 'Square Both Sides', math: `(${M.rad('x')})<sup>2</sup> = (${a} + ${b})<sup>2</sup>`, why: 'Never square individual terms across a + or − sign.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 30: Single-Select MC (Interval Containing Intersection)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q30',
+        number: 30,
+        skillTag: 'Systems & Intersections',
+        format: 'mc',
+        guideKey: 'systems',
+        generate(rng, isOriginal) {
+          // f(x) = |x - h| + k, g(x) = x^2 -> intersection near x = 2 for h=5, k=1 (|2-5|+1 = 4 = 2^2)
+          const r = isOriginal ? 2 : pickOne(rng, [2, 3]);
+          const k = 1;
+          const h = r * r - k + r; // so for x = r < h: (h - r) + k = r^2
+
+          const correct = `${r - 0.5} < x < ${r + 1.5}`;
+          const d1 = `−2.5 < x < −0.5`;
+          const d2 = `−0.5 < x < 1.5`;
+          const d3 = `${r + 1.5} < x < ${r + 3.5}`;
+          const choices = isOriginal
+            ? ['−2.5 < x < −0.5', '−0.5 < x < 1.5', '1.5 < x < 3.5', '3.5 < x < 5.5']
+            : shuffleArray(rng, [d1, d2, correct, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr">Given the functions f(x) = |x − ${h}| + ${k} and g(x) = x<sup>2</sup>, which interval contains a value of x for which f(x) = g(x)?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Test integer values of x in both functions to find where f(x) = g(x).`,
+              `Evaluate f(${r}) = |${r} − ${h}| + ${k} = ${r * r} and g(${r}) = ${r}<sup>2</sup> = ${r * r}.`
+            ],
+            steps: [
+              { title: 'Test x = ' + r, math: `f(${r}) = |${r} − ${h}| + ${k} = ${r * r}, &nbsp; g(${r}) = (${r})<sup>2</sup> = ${r * r}`, why: `x = ${r} is a solution, which lies inside ${correct}.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 31: Single-Select MC + 4 Graphs (Increasing & Concave Up AROC)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q31',
+        number: 31,
+        skillTag: 'Average Rate of Change',
+        format: 'mc',
+        guideKey: 'aroc',
+        generate(rng, isOriginal) {
+          const miniGraph = (fn) => buildSvgGrid({
+            width: 210, height: 165, xMin: 0, xMax: 5, xStep: 1, yMin: 0, yMax: 5, yStep: 1, xLabel: 'x', yLabel: 'h(x)',
+            pathsHtml: (toX, toY) => {
+              const d = sampleCurvePath(fn, 1, 3, toX, toY, 0, 5, 50);
+              return `<path d="${d}" fill="none" stroke="#0B0D10" stroke-width="2.8"/>`;
+            }
+          });
+
+          // A: linear increasing (constant AROC)
+          const gA = miniGraph(x => x);
+          // B: increasing & concave up (AROC positive and greater as x approaches 3) -> CORRECT
+          const gB = miniGraph(x => 1 + 0.75 * (x - 1) * (x - 1));
+          // C: increasing & concave down (AROC positive but smaller near 3)
+          const gC = miniGraph(x => 4 - 0.75 * (3 - x) * (3 - x));
+          // D: decreasing (negative AROC)
+          const gD = miniGraph(x => 1 + 3 / x);
+
+          const items = isOriginal
+            ? [
+                { label: 'Graph A (Linear increasing)', svg: gA, ok: false },
+                { label: 'Graph B (Increasing, bends steeper upward)', svg: gB, ok: true },
+                { label: 'Graph C (Increasing, flattens out)', svg: gC, ok: false },
+                { label: 'Graph D (Decreasing)', svg: gD, ok: false }
+              ]
+            : shuffleArray(rng, [
+                { label: 'Constant slope (linear)', svg: gA, ok: false },
+                { label: 'Increasing & concave up (steepens)', svg: gB, ok: true },
+                { label: 'Increasing & concave down (flattens)', svg: gC, ok: false },
+                { label: 'Decreasing curve', svg: gD, ok: false }
+              ]);
+
+          const choices = items.map(it => `<div class="space-y-1.5"><div class="text-xs font-bold">${it.label}</div>${it.svg}</div>`);
+          const correct = choices[items.findIndex(it => it.ok)];
+
+          return {
+            promptHtml: `<div class="math-expr">For all values of m and n on the interval [1, 3], when m &gt; n, the average rate of change in h(x) is <strong>positive</strong> and <strong>greater on [m, 3]</strong> than the average rate of change on [n, 3]. Which graph could represent h(x)?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `"Positive average rate of change" means h(x) is increasing from left to right (eliminating decreasing graphs).`,
+              `"Greater on [m, 3] when m > n" means the curve gets steeper as x increases toward 3 (concave up).`
+            ],
+            steps: [
+              { title: 'Interpret Positive Rate of Change', math: `\\text{AROC} > 0 ⇒ h(x) \\text{ increases on } [1, 3]`, why: 'Eliminates any decreasing curve.' },
+              { title: 'Interpret Increasing Slope', math: `m > n ⇒ \\text{slope on } [m, 3] > \\text{slope on } [n, 3]`, why: 'The graph bends upward (concave up), getting steeper as x approaches 3.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 32: Single-Select MC (Linear Model for Balloon Volume)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q32',
+        number: 32,
+        skillTag: 'Linear & Exponential Modeling',
+        format: 'mc',
+        guideKey: 'modeling',
+        generate(rng, isOriginal) {
+          const init = isOriginal ? 2 : randInt(rng, 2, 6);
+          const rate = isOriginal ? 0.5 : pickOne(rng, [0.2, 0.4, 0.5, 0.8]);
+
+          const correct = `V(t) = ${init} + ${rate}t`;
+          const d1 = `V(t) = ${rate}t`;
+          const d2 = `V(t) = ${(init + rate).toFixed(1)}t`;
+          const d3 = `V(t) = ${rate} + ${init}t`;
+          const choices = isOriginal ? [d1, d2, correct, d3] : shuffleArray(rng, [d1, d2, correct, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr">Hydrogen is being added to a weather balloon which originally contained ${init} cubic feet of the gas at the rate of ${rate} cubic feet per second. Which function models the volume, V(t), of hydrogen in the balloon after t seconds of adding the gas?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [`Total volume = (starting amount) + (rate × time).`],
+            steps: [
+              { title: 'Combine Initial Value & Rate', math: `V(t) = ${init} + ${rate}t`, why: `Starts at ${init} cubic feet and adds ${rate} cubic feet every second.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 33: Single-Select MC (Radical-to-Rational Exponent Steps)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q33',
+        number: 33,
+        skillTag: 'Rational Exponents',
+        format: 'mc',
+        guideKey: 'rationals',
+        generate(rng, isOriginal) {
+          const base = isOriginal ? 2 : pickOne(rng, [2, 3, 5]);
+          const pow = isOriginal ? 3 : pickOne(rng, [2, 3, 4]);
+          const idx = isOriginal ? 5 : pickOne(rng, [5, 7]);
+
+          const correct = `${base}<sup>${M.frac(pow, idx)}</sup>`;
+          const d1 = `${base * pow}<sup>${M.frac(1, idx)}</sup>`;
+          const d2 = `${Math.pow(base, pow)}<sup>${M.frac(1, idx)}</sup>`;
+          const d3 = `${base * pow}<sup>${M.frac(pow, idx)}</sup>`;
+          const choices = isOriginal ? [correct, d1, d2, d3] : shuffleArray(rng, [correct, d1, d2, d3]);
+
+          const prodRad = Array(pow).fill(`${M.rad(`${base}`, `${idx}`)}`).join(' · ');
+          const prodExp = Array(pow).fill(`${base}<sup>${M.frac(1, idx)}</sup>`).join(' · ');
+
+          return {
+            promptHtml: `<div class="math-expr space-y-1">
+              <div>Fill in the final step in the following explanation:</div>
+              <div>${M.rad(`${base}<sup>${pow}</sup>`, `${idx}`)} = (${M.rad(`${base}`, `${idx}`)})<sup>${pow}</sup> = ${prodRad} = ${prodExp} = _____</div>
+            </div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [`When multiplying ${pow} identical bases of ${base}<sup>1/${idx}</sup>, keep the base ${base} and add the exponents.`],
+            steps: [
+              { title: 'Add Fractional Exponents', math: `${prodExp} = ${base}<sup>${M.frac(pow, idx)}</sup>`, why: `Adding ${pow} copies of 1/${idx} gives ${pow}/${idx}.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 34: Single-Select MC (Area of Rectangular Garden L(x) * W(x))
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q34',
+        number: 34,
+        skillTag: 'Polynomial Operations',
+        format: 'mc',
+        guideKey: 'factoring',
+        generate(rng, isOriginal) {
+          let a1, b1, c1, a2, b2, c2;
+          if (isOriginal) { a1 = 3; b1 = 2; c1 = 1; a2 = 2; b2 = -1; c2 = 3; }
+          else {
+            a1 = randInt(rng, 2, 4); b1 = randInt(rng, 1, 3); c1 = randInt(rng, 1, 3);
+            a2 = randInt(rng, 1, 3); b2 = -randInt(rng, 1, 2); c2 = randInt(rng, 2, 4);
+          }
+          // (a1 x^2 + b1 x + c1)(a2 x^2 + b2 x + c2)
+          const k4 = a1 * a2;
+          const k3 = a1 * b2 + b1 * a2;
+          const k2 = a1 * c2 + b1 * b2 + c1 * a2;
+          const k1 = b1 * c2 + c1 * b2;
+          const k0 = c1 * c2;
+
+          const polyBuild = (c4, c3, c2v, c1v, c0v) => M.poly([
+            { c: c4, v: 'x<sup>4</sup>' },
+            { c: c3, v: 'x<sup>3</sup>' },
+            { c: c2v, v: 'x<sup>2</sup>' },
+            { c: c1v, v: 'x' },
+            { c: c0v, v: '' }
+          ]);
+
+          const correct = polyBuild(k4, k3, k2, k1, k0);
+          const d1 = polyBuild(k4, -k3, k2, k1, k0);
+          const d2 = polyBuild(k4, k3, a1 * c2 + c1 * a2, k1, k0);
+          const d3 = polyBuild(k4, k3, k2, b1 * c2 - c1 * b2, k0);
+          const choices = isOriginal ? [d1, d2, d3, correct] : shuffleArray(rng, [d1, d2, d3, correct]);
+
+          return {
+            promptHtml: `<div class="math-expr">Emma is designing a rectangular garden and wants to create a walkway around it. The length of the garden is given by the expression L(x) = ${M.poly([{ c: a1, v: 'x<sup>2</sup>' }, { c: b1, v: 'x' }, { c: c1, v: '' }])} and the width is given by W(x) = ${M.poly([{ c: a2, v: 'x<sup>2</sup>' }, { c: b2, v: 'x' }, { c: c2, v: '' }])}.<br/>She decides to calculate the area of the garden by multiplying the polynomials. What is the area of the garden?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [
+              `Multiply every term in L(x) by every term in W(x), then combine like terms.`,
+              `Check the x<sup>2</sup> term carefully: (${a1}x<sup>2</sup>)(${c2}) + (${b1}x)(${b2}x) + (${c1})(${a2}x<sup>2</sup>) = ${k2}x<sup>2</sup>.`
+            ],
+            steps: [
+              { title: 'Distribute L(x) · W(x)', math: `(${M.poly([{ c: a1, v: 'x<sup>2</sup>' }, { c: b1, v: 'x' }, { c: c1, v: '' }])})(${M.poly([{ c: a2, v: 'x<sup>2</sup>' }, { c: b2, v: 'x' }, { c: c2, v: '' }])})`, why: 'Area = Length × Width.' },
+              { title: 'Combine Like Terms', math: correct, why: 'Group x⁴, x³, x², x, and constant terms.' }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 35: Single-Select MC (Product of Powers 300^x * 300^2x ...)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q35',
+        number: 35,
+        skillTag: 'Exponent Rules',
+        format: 'mc',
+        guideKey: 'exponents',
+        generate(rng, isOriginal) {
+          const base = isOriginal ? 300 : pickOne(rng, [100, 200, 300, 500]);
+          const maxK = isOriginal ? 4 : pickOne(rng, [3, 4, 5]);
+          const sumK = (maxK * (maxK + 1)) / 2;
+          let prodK = 1;
+          for (let i = 1; i <= maxK; i++) prodK *= i;
+
+          const terms = [];
+          for (let i = 1; i <= maxK; i++) terms.push(`${base}<sup>${i === 1 ? 'x' : `${i}x`}</sup>`);
+
+          const correct = `${base}<sup>${sumK}x</sup>`;
+          const d1 = `${base}<sup>${prodK}x</sup>`;
+          const d2 = `${base}<sup>(x<sup>${sumK}</sup>)</sup>`;
+          const d3 = `${sumK} · ${base}<sup>x</sup>`;
+          const choices = isOriginal ? [correct, d1, d2, d3] : shuffleArray(rng, [correct, d1, d2, d3]);
+
+          return {
+            promptHtml: `<div class="math-expr">Which of the following expressions is equivalent to ${terms.join(' · ')} ?</div>`,
+            choices,
+            correctAnswer: correct,
+            hints: [`When multiplying exponential terms with the same base (${base}), keep the base and ADD the exponents.`],
+            steps: [
+              { title: 'Add Exponents on Base ' + base, math: `${base}<sup>${Array.from({ length: maxK }, (_, i) => i === 0 ? 'x' : `${i + 1}x`).join(' + ')}</sup> = ${correct}`, why: `1x + 2x + ... + ${maxK}x = ${sumK}x.` }
+            ]
+          };
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // QUESTION 36: Drag-and-Drop Sentence + Profit Graph (Airline Bag Fee)
+      // -----------------------------------------------------------------------
+      {
+        id: 'formA-q36',
+        number: 36,
+        skillTag: 'Quadratic Graphs & Features',
+        format: 'bank-sentence',
+        guideKey: 'quadratics',
+        generate(rng, isOriginal) {
+          let r1, r2, vertexY;
+          if (isOriginal) { r1 = 10; r2 = 60; vertexY = 12000; }
+          else {
+            r1 = pickOne(rng, [10, 15, 20]);
+            const span = pickOne(rng, [40, 50, 60]);
+            r2 = r1 + span;
+            vertexY = pickOne(rng, [10000, 12000, 14000]);
+          }
+          const vertexX = (r1 + r2) / 2;
+
+          const graphHtml = buildSvgGrid({
+            width: 340, height: 245, xMin: 0, xMax: r2 + 10, xStep: 10, yMin: 0, yMax: vertexY + 2000, yStep: 2000, xLabel: 'f', yLabel: 'p',
+            pathsHtml: (toX, toY) => {
+              const a = -vertexY / Math.pow(vertexX - r1, 2);
+              const d = sampleCurvePath(f => a * (f - vertexX) * (f - vertexX) + vertexY, r1, r2, toX, toY, 0, vertexY + 2000, 70);
+              return `
+                <path d="${d}" fill="none" stroke="#0B0D10" stroke-width="3"/>
+                <circle cx="${toX(r1)}" cy="${toY(0)}" r="4.5" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+                <circle cx="${toX(vertexX)}" cy="${toY(vertexY)}" r="4.5" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+                <circle cx="${toX(r2)}" cy="${toY(0)}" r="4.5" fill="#7CC5F2" stroke="#0B0D10" stroke-width="2"/>
+              `;
+            }
+          });
+
+          const bank = ['0', `${r1}`, `${vertexX}`, `${r2}`, `${vertexY}`];
+
+          return {
+            promptHtml: `<div class="math-expr space-y-3">
+              <div>The marketing director for an airline is considering charging a fee for carry-on bags. She created the graph below to model the predicted profit, p, that would be earned on a typical flight if the airline charged a fee of f dollars.</div>
+              ${graphHtml}
+              <div>Click pills from the bank (or use the dropdowns) to complete the sentence:</div>
+            </div>`,
+            sentenceParts: [
+              "According to the model, the airline's predicted profit increases as the fee increases from ",
+              { slot: 'DEST_1' }, ' dollars to ', { slot: 'DEST_2' }, ' dollars.'
+            ],
+            bank,
+            correctSlots: { DEST_1: `${r1}`, DEST_2: `${vertexX}` },
+            hints: [
+              `The graph begins at f = ${r1} dollars (where profit is $0) and rises until it reaches its peak (vertex) at f = ${vertexX} dollars.`,
+              `Use the fee values on the horizontal axis (f), not the profit values on the vertical axis.`
+            ],
+            steps: [
+              { title: 'Identify Where Profit Rises', math: `\\text{Starts at } f = ${r1}, \\text{ reaches maximum at } f = ${vertexX}`, why: 'From f = ' + r1 + ' to f = ' + vertexX + ', the curve goes upward from left to right.' }
+            ]
+          };
+        }
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * EQUIVALENCE CHECKING & LIVE HTML MATH PREVIEW (NO KATEX)
+     * =========================================================================
+     */
+    function cleanUserMath(raw) {
+      if (raw === null || raw === undefined) return '';
+      return String(raw)
+        .trim()
+        .replace(/^[a-zA-Z]+\s*=\s*/, '')
+        .replace(/\$/g, '')
+        .replace(/\s+/g, '')
+        .replace(/−/g, '-');
+    }
+
+    function isMathEquivalent(userRaw, correctRaw, acceptedList = []) {
+      const userClean = cleanUserMath(userRaw);
+      if (!userClean) return false;
+      const targets = [correctRaw, ...(acceptedList || [])].map(cleanUserMath);
+      if (targets.includes(userClean)) return true;
+
+      try {
+        const uVal = math.evaluate(userClean);
+        if (typeof uVal === 'number' && isFinite(uVal)) {
+          for (const t of targets) {
+            try {
+              const tVal = math.evaluate(t);
+              if (typeof tVal === 'number' && isFinite(tVal) && Math.abs(uVal - tVal) < 1e-6) {
+                return true;
+              }
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function formatLiveHtmlPreview(raw) {
+      const cleaned = cleanUserMath(raw);
+      if (!cleaned) return '<span class="text-neutral-400 text-xs">Type a value above to preview...</span>';
+      if (/^-?\d+\/-?\d+$/.test(cleaned)) {
+        const [n, d] = cleaned.split('/');
+        return `<span class="math-expr font-bold">${M.frac(n, d)}</span>`;
+      }
+      return `<span class="font-mono font-bold">${cleaned.replace(/-/g, '−')}</span>`;
+    }
+
+    /**
+     * =========================================================================
+     * PERSISTENT PROGRESS TRACKING (LOCALSTORAGE + IN-MEMORY FALLBACK)
+     * =========================================================================
+     */
+    const LINKIT_STORAGE_KEY = 'mahwah_linkit_formA_full36_v1';
+    let inMemoryStore = null;
+
+    function loadLinkItProgress() {
+      const base = { questions: {}, bestMixedTest: null };
+      LINKIT_TEMPLATES.forEach(t => {
+        base.questions[t.id] = { attempted: 0, correct: 0, streak: 0, mastered: false };
+      });
+      try {
+        const saved = window.localStorage.getItem(LINKIT_STORAGE_KEY);
+        if (!saved) return base;
+        const parsed = JSON.parse(saved);
+        return {
+          questions: { ...base.questions, ...(parsed.questions || {}) },
+          bestMixedTest: parsed.bestMixedTest || null
+        };
+      } catch (_) {
+        return inMemoryStore || base;
+      }
+    }
+
+    function saveLinkItProgress(data) {
+      inMemoryStore = data;
+      try { window.localStorage.setItem(LINKIT_STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+
+    let progressData = loadLinkItProgress();
+    let thunderMuted = false;
+
+    const cardState = {};
+    LINKIT_TEMPLATES.forEach((tpl, idx) => {
+      const baseSeed = 2627 + idx * 101;
+      cardState[tpl.id] = {
+        isOriginal: true,
+        seed: baseSeed,
+        variantNum: 0,
+        data: tpl.generate(createSeededRng(baseSeed), true),
+        selectedMc: null,
+        selectedMulti: [],
+        numericInput: '',
+        slotAnswers: { DEST_1: '', DEST_2: '', DEST_3: '', DEST_4: '' },
+        status: 'unanswered',
+        hintsShown: 0,
+        stepsRevealed: 0,
+        keepGoing: false
+      };
+    });
+
+    let mixedState = {
+      items: [],
+      submitted: false,
+      secondsElapsed: 0,
+      timerHandle: null
+    };
+
+    /**
+     * =========================================================================
+     * THUNDER MASCOT FEEDBACK
+     * =========================================================================
+     */
+    function updateThunder(mood, text) {
+      const avatar = document.getElementById('thunderAvatarBox');
+      const speech = document.getElementById('thunderSpeechText');
+      if (avatar && mood === 'celebrate') {
+        avatar.classList.remove('thunder-cheer');
+        void avatar.offsetWidth;
+        avatar.classList.add('thunder-cheer');
+      }
+      if (!thunderMuted && speech && text) {
+        speech.textContent = `"${text}"`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * HEADER KPIs & Q1–Q36 JUMP BAR
+     * =========================================================================
+     */
+    function refreshTopStats() {
+      let mastered = 0, attempted = 0, correct = 0;
+      LINKIT_TEMPLATES.forEach(t => {
+        const qStat = progressData.questions[t.id];
+        if (qStat.mastered) mastered++;
+        attempted += qStat.attempted;
+        correct += qStat.correct;
+      });
+
+      document.getElementById('headerKpiMastered').textContent = `${mastered} / 36`;
+      document.getElementById('headerKpiSolved').textContent = `${correct}`;
+      document.getElementById('headerKpiAccuracy').textContent = attempted > 0 ? `${Math.round((correct / attempted) * 100)}%` : '—';
+      document.getElementById('headerKpiMixed').textContent = progressData.bestMixedTest
+        ? `${progressData.bestMixedTest.score}/${progressData.bestMixedTest.total} (${progressData.bestMixedTest.pct}%)`
+        : 'Not Taken';
+
+      const jumpBar = document.getElementById('quickJumpBar');
+      jumpBar.innerHTML = LINKIT_TEMPLATES.map(t => {
+        const st = progressData.questions[t.id];
+        const cls = st.mastered
+          ? 'bg-tbird-black border-tbird-sky text-tbird-sky'
+          : st.streak > 0
+          ? 'bg-tbird-skyLight border-tbird-skyDark text-tbird-black'
+          : 'bg-tbird-silverLight border-tbird-silver text-tbird-black hover:bg-tbird-skyLight';
+        return `
+          <a href="#question-card-${t.id}" title="Q${t.number}: ${t.skillTag}"
+             class="inline-flex items-center justify-center min-w-[38px] px-2 py-1 rounded-lg border text-xs font-extrabold transition ${cls}">
+            ${st.mastered ? `★${t.number}` : `Q${t.number}`}
+          </a>
+        `;
+      }).join('');
+    }
+
+    function getStatusCategory(qStat) {
+      if (qStat.mastered) return 'MASTERED';
+      if (qStat.streak > 0 || qStat.correct > 0) return 'BUILDING';
+      return 'NEEDS_PRACTICE';
+    }
+
+    /**
+     * =========================================================================
+     * RENDER ALL 36 INDIVIDUAL QUESTION CARDS
+     * =========================================================================
+     */
+    function renderActiveQuestionCards() {
+      const skillFilter = document.getElementById('skillFilterSelect').value;
+      const statusFilter = document.getElementById('statusFilterSelect').value;
+      const container = document.getElementById('activeQuestionsContainer');
+
+      const visible = LINKIT_TEMPLATES.filter(tpl => {
+        if (skillFilter !== 'ALL' && tpl.skillTag !== skillFilter) return false;
+        const cat = getStatusCategory(progressData.questions[tpl.id]);
+        if (statusFilter !== 'ALL' && cat !== statusFilter) return false;
+        return true;
+      });
+
+      if (visible.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border-2 border-tbird-silver p-8 text-center text-sm text-neutral-600">
+            No questions match the current filter. Switch filters back to <strong>All</strong> to view all 36 Form A questions.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visible.map(tpl => {
+        const cs = cardState[tpl.id];
+        const qStat = progressData.questions[tpl.id];
+        const q = cs.data;
+
+        const streakDots = [1, 2, 3].map(n => {
+          const on = qStat.mastered || qStat.streak >= n;
+          return `<span class="w-2.5 h-2.5 rounded-full ${on ? 'bg-tbird-skyDark' : 'bg-tbird-silver'}"></span>`;
+        }).join('');
+
+        const masteryBadge = qStat.mastered
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-tbird-black text-tbird-sky border border-tbird-sky">★ Mastered</span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-tbird-silverLight text-tbird-black border border-tbird-silver">Streak ${qStat.streak}/3 <span class="inline-flex gap-1">${streakDots}</span></span>`;
+
+        const versionPill = cs.isOriginal
+          ? `<span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-tbird-skyLight text-tbird-skyDark border border-tbird-sky">Original</span>`
+          : `<span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-tbird-black text-white">Variant #${cs.variantNum} • Seed ${cs.seed}</span>`;
+
+        let entryHtml = '';
+        if (tpl.format === 'mc') {
+          entryHtml = `
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${q.choices.map((choice, cIdx) => {
+                const letter = String.fromCharCode(65 + cIdx);
+                const isSelected = cs.selectedMc === choice;
+                let style = 'border-tbird-silver bg-tbird-silverLight/60 hover:bg-tbird-skyLight/60 text-tbird-black';
+                if (cs.status === 'unanswered') {
+                  if (isSelected) style = 'border-tbird-black bg-tbird-skyLight ring-2 ring-tbird-sky text-tbird-black font-bold';
+                } else {
+                  if (choice === q.correctAnswer) style = 'border-emerald-600 bg-emerald-50 text-emerald-950 font-bold ring-2 ring-emerald-500/20';
+                  else if (isSelected && choice !== q.correctAnswer) style = 'border-red-500 bg-red-50 text-red-950';
+                }
+                return `
+                  <button type="button" data-action="pick-mc" data-id="${tpl.id}" data-idx="${cIdx}"
+                    class="text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${style}">
+                    <span class="w-7 h-7 rounded-lg bg-tbird-black text-tbird-sky flex items-center justify-center text-xs font-black shrink-0">${letter}</span>
+                    <span class="text-sm math-expr flex-1">${choice}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else if (tpl.format === 'multi-select') {
+          entryHtml = `
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.choices.map((choice, cIdx) => {
+                const letter = String.fromCharCode(65 + cIdx);
+                const checked = cs.selectedMulti.includes(choice);
+                let style = checked
+                  ? 'border-tbird-black bg-tbird-skyLight text-tbird-black font-bold'
+                  : 'border-tbird-silver bg-tbird-silverLight/60 hover:bg-tbird-skyLight/40 text-tbird-black';
+                if (cs.status !== 'unanswered') {
+                  if (q.correctAnswers.includes(choice)) style = 'border-emerald-600 bg-emerald-50 text-emerald-950 font-bold';
+                  else if (checked) style = 'border-red-500 bg-red-50 text-red-950';
+                }
+                return `
+                  <button type="button" data-action="toggle-multi" data-id="${tpl.id}" data-idx="${cIdx}"
+                    class="text-left p-3 rounded-xl border-2 transition flex items-center gap-3 ${style}">
+                    <span class="w-6 h-6 rounded border-2 ${checked ? 'bg-tbird-black border-tbird-black text-tbird-sky' : 'bg-white border-neutral-400'} flex items-center justify-center text-xs font-black shrink-0">
+                      ${checked ? '✓' : letter}
+                    </span>
+                    <span class="text-sm math-expr">${choice}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else if (tpl.format === 'numeric') {
+          const borderCls = cs.status === 'correct'
+            ? 'border-emerald-600 bg-emerald-50/40'
+            : cs.status === 'incorrect'
+            ? 'border-red-500 bg-red-50/40'
+            : 'border-tbird-silver bg-white';
+          entryHtml = `
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1">Answer Box</label>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-sm font-black text-tbird-sky bg-tbird-black px-3 py-2.5 rounded-xl">${tpl.boxPrefix || 'Ans ='}</span>
+                  <input type="text" data-action="type-numeric" data-id="${tpl.id}"
+                    value="${cs.numericInput.replace(/"/g, '&quot;')}"
+                    placeholder="${tpl.inputPlaceholder || 'Enter value...'}"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl border-2 ${borderCls} font-mono text-sm focus:outline-none focus:border-tbird-skyDark" />
+                </div>
+              </div>
+              <div class="bg-tbird-silverLight border-2 border-tbird-silver rounded-xl p-2.5 flex flex-col justify-center">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-500">Live Preview</span>
+                <div id="html-prev-${tpl.id}" class="text-base text-tbird-black mt-0.5 min-h-[26px] flex items-center">
+                  ${formatLiveHtmlPreview(cs.numericInput)}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (tpl.format === 'bank-sentence') {
+          const slotKeys = Object.keys(q.correctSlots);
+          const sentenceRendered = q.sentenceParts.map(part => {
+          if (typeof part === 'string') return part;
+          const slotName = part.slot;
+          const val = cs.slotAnswers[slotName];
+          const isCorrectSlot = cs.status !== 'unanswered' && val === q.correctSlots[slotName];
+          const isWrongSlot = cs.status !== 'unanswered' && val !== q.correctSlots[slotName];
+          let slotBorder = 'border-tbird-black bg-tbird-skyLight text-tbird-black';
+          if (isCorrectSlot) slotBorder = 'border-emerald-600 bg-emerald-100 text-emerald-950';
+          if (isWrongSlot) slotBorder = 'border-red-500 bg-red-100 text-red-950';
+          return `
+            <select data-action="select-slot" data-id="${tpl.id}" data-slot="${slotName}" aria-label="Blank space"
+              class="mx-1 my-1 min-w-[105px] px-2.5 py-1 rounded-lg border-2 font-extrabold text-xs sm:text-sm focus:outline-none ${slotBorder}">
+              <option value="">________</option>
+              ${q.bank.map(item => `<option value="${item}" ${val === item ? 'selected' : ''}>${item}</option>`).join('')}
+            </select>
+          `;
+        }).join('');
+
+        entryHtml = `
+            <div class="mt-4 space-y-3">
+              <div class="p-3 rounded-xl bg-tbird-silverLight border border-tbird-silver">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-600 mb-2">Answer Bank (Click a pill to fill next empty blank, or choose from dropdowns)</div>
+                <div class="flex flex-wrap gap-2">
+                  ${q.bank.map(token => `
+                    <button type="button" data-action="click-bank-pill" data-id="${tpl.id}" data-token="${token.replace(/"/g, '&quot;')}"
+                      data-slot-count="${slotKeys.length}"
+                      class="px-3 py-1.5 rounded-lg bg-white hover:bg-tbird-skyLight border-2 border-tbird-silver hover:border-tbird-black text-xs sm:text-sm font-extrabold text-tbird-black shadow-2xs transition">
+                      ${token}
+                    </button>
+                  `).join('')}
+                  <button type="button" data-action="clear-slots" data-id="${tpl.id}"
+                    class="px-2.5 py-1.5 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-xs font-bold text-neutral-700 transition">
+                    Clear Blanks
+                  </button>
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-white border-2 border-tbird-silver text-sm sm:text-base leading-loose text-tbird-black math-expr">
+                ${sentenceRendered}
+              </div>
+            </div>
+          `;
+        }
+
+        let feedbackHtml = '';
+        if (cs.status === 'correct') {
+          feedbackHtml = `
+            <div class="mt-4 p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-emerald-950 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong>✓ Correct!</strong> ${cs.isOriginal ? 'Now click <strong>New Version</strong> to practice randomized variants!' : `Streak: <strong>${qStat.streak}/3</strong> toward Mastery!`}
+              </div>
+              <button type="button" data-action="new-variant" data-id="${tpl.id}" class="px-3.5 py-1.5 rounded-xl bg-tbird-black text-tbird-sky text-xs font-black transition">
+                ↻ Next Variant
+              </button>
+            </div>
+          `;
+        } else if (cs.status === 'incorrect') {
+          feedbackHtml = `
+            <div class="mt-4 p-3.5 rounded-xl bg-red-50 border-2 border-red-400 text-red-950 text-xs sm:text-sm">
+              <strong>Not quite.</strong> Review the step-by-step worked solution below to see the exact setup for this variant!
+            </div>
+          `;
+        } else if (cs.status === 'revealed') {
+          feedbackHtml = `
+            <div class="mt-4 p-3.5 rounded-xl bg-tbird-skyLight border-2 border-tbird-sky text-tbird-black text-xs sm:text-sm">
+              <strong>Solution Revealed:</strong> Read through each step below, then click <strong>↻ New Version</strong> to try a fresh variant.
+            </div>
+          `;
+        }
+
+        let hintsHtml = '';
+        if (cs.hintsShown > 0) {
+          hintsHtml = `
+            <div class="mt-4 p-4 rounded-xl bg-tbird-skyLight/70 border-2 border-tbird-sky space-y-2">
+              <div class="text-xs font-black uppercase tracking-wider text-tbird-skyDark">Hint Ladder (${cs.hintsShown} of ${q.hints.length})</div>
+              ${q.hints.slice(0, cs.hintsShown).map((h, i) => `
+                <div class="text-xs sm:text-sm text-tbird-black math-expr"><strong>Hint ${i + 1}:</strong> ${h}</div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        let stepsHtml = '';
+        if (cs.stepsRevealed > 0) {
+          const shownSteps = q.steps.slice(0, cs.stepsRevealed);
+          const remaining = cs.stepsRevealed < q.steps.length;
+          stepsHtml = `
+            <div class="mt-4 bg-tbird-black text-white rounded-2xl p-4 sm:p-5 space-y-3 border-2 border-tbird-sky">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-700 pb-2.5">
+                <span class="text-xs font-black uppercase tracking-wider text-tbird-sky">
+                  Step-by-Step Solution (${cs.stepsRevealed} / ${q.steps.length} Steps)
+                </span>
+                ${remaining ? `
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-action="next-step" data-id="${tpl.id}" class="px-3 py-1 rounded-lg bg-tbird-sky text-tbird-black text-xs font-black">
+                      Next Step →
+                    </button>
+                    <button type="button" data-action="all-steps" data-id="${tpl.id}" class="px-3 py-1 rounded-lg bg-tbird-charcoal text-tbird-silver border border-tbird-silver/30 text-xs font-bold">
+                      Show All Steps
+                    </button>
+                  </div>
+                ` : `<span class="text-xs font-bold text-tbird-sky">Complete Solution Shown</span>`}
+              </div>
+              <div class="space-y-2.5">
+                ${shownSteps.map((st, sIdx) => `
+                  <div class="bg-tbird-charcoal rounded-xl p-3.5 border border-neutral-700 space-y-1">
+                    <div class="text-xs font-extrabold text-tbird-sky">Step ${sIdx + 1}: ${st.title}</div>
+                    <div class="text-sm sm:text-base text-white font-bold math-expr">${st.math}</div>
+                    <div class="text-xs text-tbird-silver math-expr"><strong class="text-white">Why:</strong> ${st.why}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article id="question-card-${tpl.id}" class="bg-white rounded-2xl border-2 border-tbird-silver shadow-xs p-5 sm:p-6 transition hover:border-tbird-black">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-tbird-silver">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-tbird-black text-tbird-sky font-black text-xs">Question ${tpl.number}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-tbird-silverLight text-tbird-black border border-tbird-silver">${tpl.skillTag}</span>
+                <span class="text-xs font-semibold text-neutral-600">Attempted: <strong>${qStat.attempted}</strong> • Correct: <strong>${qStat.correct}</strong></span>
+                <button type="button" data-action="open-guide" data-guide="${tpl.guideKey}" class="text-xs font-extrabold text-tbird-skyDark hover:underline">
+                  Concept Guide ↗
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${versionPill}
+                ${masteryBadge}
+              </div>
+            </div>
+
+            <div class="mt-4 text-sm sm:text-base text-tbird-black leading-relaxed">
+              ${q.promptHtml}
+            </div>
+
+            ${entryHtml}
+            ${feedbackHtml}
+
+            <div class="mt-4 pt-3.5 border-t border-tbird-silver flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-action="check" data-id="${tpl.id}"
+                  class="px-4 py-2 rounded-xl bg-tbird-black hover:bg-tbird-charcoal text-tbird-sky font-black text-xs sm:text-sm shadow-2xs transition">
+                  Check Answer
+                </button>
+                <button type="button" data-action="hint" data-id="${tpl.id}"
+                  class="px-3 py-2 rounded-xl bg-tbird-skyLight hover:bg-sky-200 text-tbird-black border border-tbird-sky font-bold text-xs sm:text-sm transition">
+                  ${cs.hintsShown === 0 ? 'Hint 1' : cs.hintsShown === 1 && q.hints.length > 1 ? 'Hint 2' : 'Hints Shown'}
+                </button>
+                <button type="button" data-action="dont-know" data-id="${tpl.id}"
+                  class="px-3 py-2 rounded-xl bg-tbird-silverLight hover:bg-tbird-silver text-tbird-black font-bold text-xs sm:text-sm transition">
+                  I Don't Know
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-700 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-tbird-silverLight">
+                  <input type="checkbox" data-action="toggle-keep-going" data-id="${tpl.id}" ${cs.keepGoing ? 'checked' : ''} class="rounded accent-tbird-black" />
+                  <span>Keep Going</span>
+                </label>
+
+                <button type="button" data-action="show-original" data-id="${tpl.id}"
+                  class="px-3 py-2 rounded-xl border-2 border-tbird-silver hover:bg-tbird-silverLight text-tbird-black font-bold text-xs transition">
+                  Original
+                </button>
+
+                <button type="button" data-action="new-variant" data-id="${tpl.id}"
+                  class="px-3.5 py-2 rounded-xl bg-tbird-sky hover:bg-sky-300 text-tbird-black font-black text-xs shadow-2xs transition">
+                  ↻ New Version
+                </button>
+              </div>
+            </div>
+
+            ${hintsHtml}
+            ${stepsHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * CARD INTERACTIONS (NEW VARIANT, CHECKING, HINTS, STEPS)
+     * =========================================================================
+     */
+    function loadVariantForCard(id, forceOriginal = false) {
+      const tpl = LINKIT_TEMPLATES.find(t => t.id === id);
+      const cs = cardState[id];
+      if (!tpl || !cs) return;
+
+      if (forceOriginal) {
+        cs.isOriginal = true;
+        cs.seed = 2627 + (tpl.number - 1) * 101;
+        cs.data = tpl.generate(createSeededRng(cs.seed), true);
+      } else {
+        const prevPrompt = cs.data.promptHtml;
+        cs.isOriginal = false;
+        cs.variantNum += 1;
+        let attempts = 0;
+        do {
+          cs.seed = ((Date.now() % 100000) + cs.variantNum * 137 + tpl.number * 43 + attempts * 19) >>> 0;
+          cs.data = tpl.generate(createSeededRng(cs.seed), false);
+          attempts++;
+        } while (cs.data.promptHtml === prevPrompt && attempts < 10);
+      }
+
+      cs.selectedMc = null;
+      cs.selectedMulti = [];
+      cs.numericInput = '';
+      cs.slotAnswers = { DEST_1: '', DEST_2: '', DEST_3: '', DEST_4: '' };
+      cs.status = 'unanswered';
+      cs.hintsShown = 0;
+      cs.stepsRevealed = 0;
+
+      renderActiveQuestionCards();
+    }
+
+    function gradeCardAnswer(id) {
+      const tpl = LINKIT_TEMPLATES.find(t => t.id === id);
+      const cs = cardState[id];
+      const qStat = progressData.questions[id];
+      if (!tpl || !cs) return;
+
+      const q = cs.data;
+      let isRight = false;
+
+      if (tpl.format === 'mc') {
+        if (!cs.selectedMc) {
+          updateThunder('thinking', 'Select one of the choices A, B, C, or D first!');
+          return;
+        }
+        isRight = cs.selectedMc === q.correctAnswer;
+      } else if (tpl.format === 'multi-select') {
+        if (cs.selectedMulti.length === 0) {
+          updateThunder('thinking', 'Check at least one factor box before checking!');
+          return;
+        }
+        const a = [...cs.selectedMulti].sort();
+        const b = [...q.correctAnswers].sort();
+        isRight = a.length === b.length && a.every((v, idx) => v === b[idx]);
+      } else if (tpl.format === 'numeric') {
+        if (!cs.numericInput.trim()) {
+          updateThunder('thinking', 'Enter your answer in the box first!');
+          return;
+        }
+        isRight = isMathEquivalent(cs.numericInput, q.correctAnswer, q.acceptedEquivalents);
+      } else if (tpl.format === 'bank-sentence') {
+        const slotKeys = Object.keys(q.correctSlots);
+        if (slotKeys.some(k => !cs.slotAnswers[k])) {
+          updateThunder('thinking', 'Fill in all blanks before checking!');
+          return;
+        }
+        isRight = slotKeys.every(k => cs.slotAnswers[k] === q.correctSlots[k]);
+      }
+
+      const alreadyCompleted = cs.status === 'correct' || cs.status === 'revealed';
+
+      if (isRight) {
+        cs.status = 'correct';
+        if (!alreadyCompleted) {
+          qStat.attempted += 1;
+          qStat.correct += 1;
+          if (!cs.isOriginal) {
+            qStat.streak += 1;
+            if (qStat.streak >= 3) qStat.mastered = true;
+          }
+          saveLinkItProgress(progressData);
+          refreshTopStats();
+        }
+        updateThunder('celebrate', qStat.mastered
+          ? `Question ${tpl.number} (${tpl.skillTag}) is MASTERED! Go Thunderbirds!`
+          : `Nailed it! Keep practicing new variants to build a 3-in-a-row Mastery Streak!`);
+
+        if (cs.keepGoing) {
+          setTimeout(() => loadVariantForCard(id, false), 1100);
+          return;
+        }
+      } else {
+        cs.status = 'incorrect';
+        cs.stepsRevealed = Math.max(cs.stepsRevealed, 1);
+        if (!alreadyCompleted) {
+          qStat.attempted += 1;
+          qStat.streak = 0;
+          saveLinkItProgress(progressData);
+          refreshTopStats();
+        }
+        updateThunder('thinking', 'Good try! Step 1 of the worked solution opened automatically below.');
+      }
+
+      renderActiveQuestionCards();
+    }
+
+    document.getElementById('activeQuestionsContainer').addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const action = el.getAttribute('data-action');
+      const id = el.getAttribute('data-id');
+
+      if (action === 'open-guide') {
+        const key = el.getAttribute('data-guide');
+        const guide = SKILL_GUIDES[key];
+        if (guide) {
+          document.getElementById('skillGuideTitle').textContent = guide.title;
+          document.getElementById('skillGuideBody').innerHTML = guide.html;
+          document.getElementById('skillGuideModal').classList.remove('hidden');
+        }
+        return;
+      }
+
+      const cs = cardState[id];
+      const tpl = LINKIT_TEMPLATES.find(t => t.id === id);
+      if (!cs || !tpl) return;
+
+      if (action === 'pick-mc') {
+        if (cs.status === 'correct' || cs.status === 'revealed') return;
+        const idx = Number(el.getAttribute('data-idx'));
+        cs.selectedMc = cs.data.choices[idx];
+        cs.status = 'unanswered';
+        renderActiveQuestionCards();
+      } else if (action === 'toggle-multi') {
+        if (cs.status === 'correct' || cs.status === 'revealed') return;
+        const idx = Number(el.getAttribute('data-idx'));
+        const val = cs.data.choices[idx];
+        if (cs.selectedMulti.includes(val)) {
+          cs.selectedMulti = cs.selectedMulti.filter(x => x !== val);
+        } else {
+          cs.selectedMulti.push(val);
+        }
+        cs.status = 'unanswered';
+        renderActiveQuestionCards();
+      } else if (action === 'click-bank-pill') {
+        if (cs.status === 'correct' || cs.status === 'revealed') return;
+        const token = el.getAttribute('data-token');
+        const order = Object.keys(cs.data.correctSlots);
+        const nextEmpty = order.find(s => !cs.slotAnswers[s]) || order[order.length - 1];
+        cs.slotAnswers[nextEmpty] = token;
+        cs.status = 'unanswered';
+        renderActiveQuestionCards();
+      } else if (action === 'clear-slots') {
+        cs.slotAnswers = { DEST_1: '', DEST_2: '', DEST_3: '', DEST_4: '' };
+        cs.status = 'unanswered';
+        renderActiveQuestionCards();
+      } else if (action === 'check') {
+        gradeCardAnswer(id);
+      } else if (action === 'hint') {
+        if (cs.hintsShown < cs.data.hints.length) {
+          cs.hintsShown += 1;
+          updateThunder('thinking', `Here's Hint ${cs.hintsShown} for Question ${tpl.number}!`);
+          renderActiveQuestionCards();
+        }
+      } else if (action === 'dont-know') {
+        cs.status = 'revealed';
+        cs.stepsRevealed = cs.data.steps.length;
+        progressData.questions[id].streak = 0;
+        saveLinkItProgress(progressData);
+        refreshTopStats();
+        updateThunder('thinking', 'Review the complete step-by-step solution below, then click New Version!');
+        renderActiveQuestionCards();
+      } else if (action === 'next-step') {
+        cs.stepsRevealed = Math.min(cs.data.steps.length, cs.stepsRevealed + 1);
+        renderActiveQuestionCards();
+      } else if (action === 'all-steps') {
+        cs.stepsRevealed = cs.data.steps.length;
+        renderActiveQuestionCards();
+      } else if (action === 'new-variant') {
+        loadVariantForCard(id, false);
+        updateThunder('happy', `Generated a fresh variant for Question ${tpl.number}!`);
+      } else if (action === 'show-original') {
+        loadVariantForCard(id, true);
+        updateThunder('happy', `Showing the Original Question ${tpl.number}.`);
+      }
+    });
+
+    document.getElementById('activeQuestionsContainer').addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-action="type-numeric"]');
+      if (!inp) return;
+      const id = inp.getAttribute('data-id');
+      const cs = cardState[id];
+      if (!cs) return;
+      cs.numericInput = inp.value;
+      if (cs.status === 'incorrect') cs.status = 'unanswered';
+      const prevEl = document.getElementById(`html-prev-${id}`);
+      if (prevEl) prevEl.innerHTML = formatLiveHtmlPreview(cs.numericInput);
+    });
+
+    document.getElementById('activeQuestionsContainer').addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-action="select-slot"]');
+      if (sel) {
+        const id = sel.getAttribute('data-id');
+        const slot = sel.getAttribute('data-slot');
+        cardState[id].slotAnswers[slot] = sel.value;
+        cardState[id].status = 'unanswered';
+        renderActiveQuestionCards();
+        return;
+      }
+      const chk = e.target.closest('[data-action="toggle-keep-going"]');
+      if (chk) {
+        const id = chk.getAttribute('data-id');
+        cardState[id].keepGoing = chk.checked;
+      }
+    });
+
+    document.getElementById('skillFilterSelect').addEventListener('change', renderActiveQuestionCards);
+    document.getElementById('statusFilterSelect').addEventListener('change', renderActiveQuestionCards);
+
+    /**
+     * =========================================================================
+     * MIXED PRACTICE TEST (NO HINTS + STEP-BY-STEP SOLUTIONS ON MISSED)
+     * =========================================================================
+     */
+    function startMixedTimer() {
+      if (mixedState.timerHandle) clearInterval(mixedState.timerHandle);
+      mixedState.secondsElapsed = 0;
+      const display = document.getElementById('mixedTimerDisplay');
+      display.textContent = '00:00';
+      mixedState.timerHandle = setInterval(() => {
+        if (mixedState.submitted) return;
+        mixedState.secondsElapsed += 1;
+        const mins = String(Math.floor(mixedState.secondsElapsed / 60)).padStart(2, '0');
+        const secs = String(mixedState.secondsElapsed % 60).padStart(2, '0');
+        display.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function buildNewMixedTest() {
+      const count = Number(document.getElementById('mixedLengthSelect').value) || 36;
+      const baseSeed = (Date.now() % 1000000) >>> 0;
+      const rng = createSeededRng(baseSeed);
+      const shuffled = shuffleArray(rng, LINKIT_TEMPLATES).slice(0, count);
+
+      mixedState.items = shuffled.map((tpl, idx) => {
+        const qSeed = (baseSeed + (idx + 1) * 193) >>> 0;
+        return {
+          testNum: idx + 1,
+          template: tpl,
+          seed: qSeed,
+          data: tpl.generate(createSeededRng(qSeed), false),
+          userMc: '',
+          userMulti: [],
+          userNum: '',
+          userSlots: { DEST_1: '', DEST_2: '', DEST_3: '', DEST_4: '' },
+          isCorrect: false
+        };
+      });
+      mixedState.submitted = false;
+
+      document.getElementById('mixedResultsSummary').classList.add('hidden');
+      document.getElementById('mixedSubmitFooter').classList.remove('hidden');
+      startMixedTimer();
+      renderMixedTest();
+    }
+
+    function isMixedItemAnswered(item) {
+      if (item.template.format === 'mc') return Boolean(item.userMc);
+      if (item.template.format === 'multi-select') return item.userMulti.length > 0;
+      if (item.template.format === 'numeric') return Boolean(item.userNum && item.userNum.trim());
+      if (item.template.format === 'bank-sentence') {
+        return Object.keys(item.data.correctSlots).every(k => Boolean(item.userSlots[k]));
+      }
+      return false;
+    }
+
+    function updateMixedCountLabel() {
+      const done = mixedState.items.filter(isMixedItemAnswered).length;
+      document.getElementById('mixedProgressIndicator').textContent = `${done} of ${mixedState.items.length}`;
+    }
+
+    function renderMixedTest() {
+      const container = document.getElementById('mixedQuestionsList');
+      updateMixedCountLabel();
+
+      container.innerHTML = mixedState.items.map((item, idx) => {
+        const tpl = item.template;
+        const q = item.data;
+
+        let borderClass = 'border-tbird-silver';
+        let badgeHtml = `<span class="text-xs font-mono text-neutral-500">Seed #${item.seed}</span>`;
+
+        if (mixedState.submitted) {
+          if (item.isCorrect) {
+            borderClass = 'border-emerald-500 ring-1 ring-emerald-300';
+            badgeHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900">✓ Correct</span>`;
+          } else {
+            borderClass = 'border-red-500 ring-1 ring-red-300';
+            badgeHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-red-100 text-red-900">✕ Missed — Step-by-Step Solution Below</span>`;
+          }
+        }
+
+        let inputArea = '';
+        if (tpl.format === 'mc') {
+          inputArea = `
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${q.choices.map((choice, cIdx) => {
+                const letter = String.fromCharCode(65 + cIdx);
+                const selected = item.userMc === choice;
+                let cls = 'border-tbird-silver bg-tbird-silverLight/60 hover:bg-tbird-skyLight/60 text-tbird-black';
+                if (!mixedState.submitted) {
+                  if (selected) cls = 'border-tbird-black bg-tbird-skyLight ring-2 ring-tbird-sky text-tbird-black font-bold';
+                } else {
+                  if (choice === q.correctAnswer) cls = 'border-emerald-600 bg-emerald-50 text-emerald-950 font-bold';
+                  else if (selected && choice !== q.correctAnswer) cls = 'border-red-500 bg-red-50 text-red-950';
+                }
+                return `
+                  <button type="button" data-mixed="mc" data-idx="${idx}" data-cidx="${cIdx}"
+                    ${mixedState.submitted ? 'disabled' : ''}
+                    class="text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${cls}">
+                    <span class="w-7 h-7 rounded-lg bg-tbird-black text-tbird-sky flex items-center justify-center text-xs font-black shrink-0">${letter}</span>
+                    <span class="text-sm math-expr flex-1">${choice}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else if (tpl.format === 'multi-select') {
+          inputArea = `
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.choices.map((choice, cIdx) => {
+                const letter = String.fromCharCode(65 + cIdx);
+                const checked = item.userMulti.includes(choice);
+                let cls = checked
+                  ? 'border-tbird-black bg-tbird-skyLight text-tbird-black font-bold'
+                  : 'border-tbird-silver bg-tbird-silverLight/60 text-tbird-black';
+                if (mixedState.submitted) {
+                  if (q.correctAnswers.includes(choice)) cls = 'border-emerald-600 bg-emerald-50 text-emerald-950 font-bold';
+                  else if (checked) cls = 'border-red-500 bg-red-50 text-red-950';
+                }
+                return `
+                  <button type="button" data-mixed="multi" data-idx="${idx}" data-cidx="${cIdx}"
+                    ${mixedState.submitted ? 'disabled' : ''}
+                    class="text-left p-3 rounded-xl border-2 transition flex items-center gap-3 ${cls}">
+                    <span class="w-6 h-6 rounded border-2 ${checked ? 'bg-tbird-black border-tbird-black text-tbird-sky' : 'bg-white border-neutral-400'} flex items-center justify-center text-xs font-black shrink-0">
+                      ${checked ? '✓' : letter}
+                    </span>
+                    <span class="text-sm math-expr">${choice}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else if (tpl.format === 'numeric') {
+          inputArea = `
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-neutral-600 mb-1">Your Answer</label>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-sm font-black text-tbird-sky bg-tbird-black px-3 py-2.5 rounded-xl">${tpl.boxPrefix || 'Ans ='}</span>
+                  <input type="text" data-mixed="num" data-idx="${idx}"
+                    ${mixedState.submitted ? 'disabled' : ''}
+                    value="${item.userNum.replace(/"/g, '&quot;')}"
+                    placeholder="${tpl.inputPlaceholder || 'Enter value...'}"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-tbird-silver bg-white font-mono text-sm focus:outline-none focus:border-tbird-skyDark disabled:bg-tbird-silverLight" />
+                </div>
+              </div>
+              <div class="bg-tbird-silverLight border-2 border-tbird-silver rounded-xl p-2.5 flex flex-col justify-center">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-500">Live Preview</span>
+                <div id="mixed-html-${idx}" class="text-base text-tbird-black mt-0.5 min-h-[26px] flex items-center">
+                  ${formatLiveHtmlPreview(item.userNum)}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (tpl.format === 'bank-sentence') {
+          const sentenceHtml = q.sentenceParts.map(part => {
+            if (typeof part === 'string') return part;
+            const slotName = part.slot;
+            const val = item.userSlots[slotName];
+            let slotCls = 'border-tbird-black bg-tbird-skyLight text-tbird-black';
+            if (mixedState.submitted) {
+              slotCls = val === q.correctSlots[slotName]
+                ? 'border-emerald-600 bg-emerald-100 text-emerald-950'
+                : 'border-red-500 bg-red-100 text-red-950';
+            }
+            return `
+              <select data-mixed="slot" data-idx="${idx}" data-slot="${slotName}" ${mixedState.submitted ? 'disabled' : ''}
+                class="mx-1 my-1 min-w-[105px] px-2.5 py-1 rounded-lg border-2 font-extrabold text-xs sm:text-sm ${slotCls}">
+                <option value="">________</option>
+                ${q.bank.map(b => `<option value="${b}" ${val === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            `;
+          }).join('');
+
+          inputArea = `
+            <div class="mt-4 p-4 rounded-xl bg-tbird-silverLight border-2 border-tbird-silver text-sm sm:text-base leading-loose text-tbird-black math-expr">
+              ${sentenceHtml}
+            </div>
+          `;
+        }
+
+        let missedSolutionBlock = '';
+        if (mixedState.submitted && !item.isCorrect) {
+          const correctText = tpl.format === 'bank-sentence'
+            ? Object.entries(q.correctSlots).map(([, v]) => v).join(', ')
+            : tpl.format === 'multi-select'
+            ? q.correctAnswers.join(', ')
+            : q.correctAnswer;
+
+          missedSolutionBlock = `
+            <div class="mt-5 bg-tbird-black text-white rounded-2xl p-4 sm:p-5 space-y-3 border-2 border-tbird-sky">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-700 pb-2.5">
+                <div>
+                  <span class="text-xs font-black uppercase tracking-wider text-tbird-sky">Step-by-Step Solution</span>
+                  <div class="text-xs text-tbird-silver mt-0.5 math-expr">Correct Answer: <strong class="text-white">${correctText}</strong></div>
+                </div>
+                <button type="button" data-jump-skill="${tpl.id}" class="px-3 py-1.5 rounded-xl bg-tbird-sky hover:bg-sky-300 text-tbird-black font-black text-xs transition">
+                  Practice Question ${tpl.number} ↑
+                </button>
+              </div>
+              <div class="space-y-2.5">
+                ${q.steps.map((st, sIdx) => `
+                  <div class="bg-tbird-charcoal rounded-xl p-3 border border-neutral-700 space-y-1">
+                    <div class="text-xs font-extrabold text-tbird-sky">Step ${sIdx + 1}: ${st.title}</div>
+                    <div class="text-sm text-white font-bold math-expr">${st.math}</div>
+                    <div class="text-xs text-tbird-silver math-expr"><strong class="text-white">Why:</strong> ${st.why}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border-2 ${borderClass} shadow-xs p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-tbird-silver">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-tbird-black text-tbird-sky font-black text-xs">Test #${item.testNum}</span>
+                ${mixedState.submitted
+                  ? `<span class="text-xs font-extrabold text-tbird-black">Link-It Q${tpl.number} • ${tpl.skillTag}</span>`
+                  : `<span class="text-xs font-bold text-neutral-500">Mixed Link-It Item</span>`}
+              </div>
+              ${badgeHtml}
+            </div>
+
+            <div class="mt-3.5 text-sm sm:text-base text-tbird-black leading-relaxed">
+              ${q.promptHtml}
+            </div>
+
+            ${inputArea}
+            ${missedSolutionBlock}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function gradeMixedTest() {
+      let score = 0;
+      mixedState.items.forEach(item => {
+        const tpl = item.template;
+        const q = item.data;
+        if (tpl.format === 'mc') {
+          item.isCorrect = item.userMc === q.correctAnswer;
+        } else if (tpl.format === 'multi-select') {
+          const a = [...item.userMulti].sort();
+          const b = [...q.correctAnswers].sort();
+          item.isCorrect = a.length === b.length && a.every((v, i) => v === b[i]);
+        } else if (tpl.format === 'numeric') {
+          item.isCorrect = isMathEquivalent(item.userNum, q.correctAnswer, q.acceptedEquivalents);
+        } else if (tpl.format === 'bank-sentence') {
+          item.isCorrect = Object.keys(q.correctSlots).every(k => item.userSlots[k] === q.correctSlots[k]);
+        }
+        if (item.isCorrect) score++;
+      });
+
+      mixedState.submitted = true;
+      const total = mixedState.items.length;
+      const pct = Math.round((score / total) * 100);
+
+      if (!progressData.bestMixedTest || pct >= progressData.bestMixedTest.pct) {
+        progressData.bestMixedTest = { score, total, pct };
+        saveLinkItProgress(progressData);
+        refreshTopStats();
+      }
+
+      const summary = document.getElementById('mixedResultsSummary');
+      summary.classList.remove('hidden');
+      summary.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-tbird-silver pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-tbird-skyDark">Mixed Practice Test Score</span>
+            <h3 class="text-2xl font-black text-tbird-black mt-0.5">${score} / ${total} (${pct}%)</h3>
+            <p class="text-xs sm:text-sm text-neutral-700 mt-1">
+              ${score === total
+                ? 'Flawless run! Thunder is cheering—you nailed every mixed Link-It question!'
+                : 'Scroll down to inspect the step-by-step worked solutions beneath every missed item.'}
+            </p>
+          </div>
+          <button type="button" onclick="buildNewMixedTest()" class="px-4 py-2.5 rounded-xl bg-tbird-sky hover:bg-sky-300 text-tbird-black font-black text-xs sm:text-sm shadow transition shrink-0">
+            ↻ Take Another Mixed Test
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          ${mixedState.items.map(it => `
+            <div class="p-2.5 rounded-xl border-2 text-xs ${it.isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'}">
+              <div class="font-black flex items-center justify-between">
+                <span>#${it.testNum} (Q${it.template.number})</span>
+                <span>${it.isCorrect ? '✓' : '✕'}</span>
+              </div>
+              <div class="mt-0.5 font-semibold truncate">${it.template.skillTag}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('mixedSubmitFooter').classList.add('hidden');
+      renderMixedTest();
+      summary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      updateThunder(pct >= 80 ? 'celebrate' : 'thinking',
+        pct >= 80
+          ? `Awesome ${pct}% on the Mixed Practice Test! Way to go, Thunderbird!`
+          : `You scored ${pct}%. Review the step-by-step solutions below for any missed questions!`
+      );
+    }
+
+    document.getElementById('mixedQuestionsList').addEventListener('click', (e) => {
+      const mcBtn = e.target.closest('[data-mixed="mc"]');
+      if (mcBtn && !mixedState.submitted) {
+        const idx = Number(mcBtn.getAttribute('data-idx'));
+        const cIdx = Number(mcBtn.getAttribute('data-cidx'));
+        mixedState.items[idx].userMc = mixedState.items[idx].data.choices[cIdx];
+        renderMixedTest();
+        return;
+      }
+
+      const multiBtn = e.target.closest('[data-mixed="multi"]');
+      if (multiBtn && !mixedState.submitted) {
+        const idx = Number(multiBtn.getAttribute('data-idx'));
+        const cIdx = Number(multiBtn.getAttribute('data-cidx'));
+        const val = mixedState.items[idx].data.choices[cIdx];
+        const arr = mixedState.items[idx].userMulti;
+        mixedState.items[idx].userMulti = arr.includes(val) ? arr.filter(x => x !== val) : [...arr, val];
+        renderMixedTest();
+        return;
+      }
+
+      const jumpBtn = e.target.closest('[data-jump-skill]');
+      if (jumpBtn) {
+        const targetId = jumpBtn.getAttribute('data-jump-skill');
+        switchView('practice');
+        setTimeout(() => {
+          const cardEl = document.getElementById(`question-card-${targetId}`);
+          if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      }
+    });
+
+    document.getElementById('mixedQuestionsList').addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-mixed="num"]');
+      if (!inp || mixedState.submitted) return;
+      const idx = Number(inp.getAttribute('data-idx'));
+      mixedState.items[idx].userNum = inp.value;
+      updateMixedCountLabel();
+      const prev = document.getElementById(`mixed-html-${idx}`);
+      if (prev) prev.innerHTML = formatLiveHtmlPreview(inp.value);
+    });
+
+    document.getElementById('mixedQuestionsList').addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-mixed="slot"]');
+      if (!sel || mixedState.submitted) return;
+      const idx = Number(sel.getAttribute('data-idx'));
+      const slot = sel.getAttribute('data-slot');
+      mixedState.items[idx].userSlots[slot] = sel.value;
+      updateMixedCountLabel();
+    });
+
+    document.getElementById('newMixedTestBtn').addEventListener('click', buildNewMixedTest);
+    document.getElementById('mixedLengthSelect').addEventListener('change', buildNewMixedTest);
+    document.getElementById('gradeMixedTestBtn').addEventListener('click', gradeMixedTest);
+
+    /**
+     * =========================================================================
+     * MY PROGRESS VIEW RENDERING
+     * =========================================================================
+     */
+    function renderProgressPanel() {
+      const container = document.getElementById('progressTableContainer');
+      container.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-xs sm:text-sm">
+            <thead class="bg-tbird-black text-white uppercase text-[11px] font-black">
+              <tr>
+                <th class="px-5 py-3.5">Question</th>
+                <th class="px-5 py-3.5">Skill Tag</th>
+                <th class="px-5 py-3.5">Attempted</th>
+                <th class="px-5 py-3.5">Correct</th>
+                <th class="px-5 py-3.5">New-Variant Streak</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th class="px-5 py-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-tbird-silver">
+              ${LINKIT_TEMPLATES.map(tpl => {
+                const st = progressData.questions[tpl.id];
+                const cat = getStatusCategory(st);
+                const statusBadge = cat === 'MASTERED'
+                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-tbird-black text-tbird-sky">★ Mastered</span>`
+                  : cat === 'BUILDING'
+                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-tbird-skyLight text-tbird-skyDark border border-tbird-sky">Building</span>`
+                  : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-tbird-silverLight text-neutral-700">Needs Practice</span>`;
+
+                return `
+                  <tr class="hover:bg-tbird-silverLight/60">
+                    <td class="px-5 py-3 font-black text-tbird-black">Link-It Q${tpl.number}</td>
+                    <td class="px-5 py-3 font-bold text-neutral-700">${tpl.skillTag}</td>
+                    <td class="px-5 py-3">${st.attempted}</td>
+                    <td class="px-5 py-3 font-extrabold text-tbird-skyDark">${st.correct}</td>
+                    <td class="px-5 py-3 font-mono font-bold">${st.streak} / 3</td>
+                    <td class="px-5 py-3">${statusBadge}</td>
+                    <td class="px-5 py-3 text-right">
+                      <button type="button" data-progress-jump="${tpl.id}" class="px-3 py-1.5 rounded-lg bg-tbird-sky hover:bg-sky-300 text-tbird-black font-extrabold text-xs transition">
+                        Practice →
+                      </button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    document.getElementById('progressTableContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-progress-jump]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-progress-jump');
+      switchView('practice');
+      setTimeout(() => {
+        const el = document.getElementById(`question-card-${id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 80);
+    });
+
+    document.getElementById('resetAllProgressBtn').addEventListener('click', () => {
+      LINKIT_TEMPLATES.forEach(t => {
+        progressData.questions[t.id] = { attempted: 0, correct: 0, streak: 0, mastered: false };
+      });
+      progressData.bestMixedTest = null;
+      saveLinkItProgress(progressData);
+      refreshTopStats();
+      renderActiveQuestionCards();
+      renderProgressPanel();
+      updateThunder('happy', 'Progress cleared! Ready for a fresh Link-It review session.');
+    });
+
+    /**
+     * =========================================================================
+     * VIEW SWITCHING & MODALS
+     * =========================================================================
+     */
+    function switchView(viewName) {
+      ['practice', 'mixed', 'progress'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        if (!target) return;
+        if (target === viewName) {
+          btn.classList.remove('bg-tbird-charcoal', 'hover:bg-neutral-800', 'text-white', 'border', 'border-tbird-silver/30');
+          btn.classList.add('bg-tbird-sky', 'text-tbird-black');
+        } else {
+          btn.classList.remove('bg-tbird-sky', 'text-tbird-black');
+          btn.classList.add('bg-tbird-charcoal', 'hover:bg-neutral-800', 'text-white', 'border', 'border-tbird-silver/30');
+        }
+      });
+
+      if (viewName === 'progress') renderProgressPanel();
+      if (viewName === 'mixed' && mixedState.items.length === 0) buildNewMixedTest();
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav')));
+    });
+
+    document.getElementById('openRefSheetBtn').addEventListener('click', () => {
+      document.getElementById('refSheetModal').classList.remove('hidden');
+    });
+    document.getElementById('closeRefSheetBtn').addEventListener('click', () => {
+      document.getElementById('refSheetModal').classList.add('hidden');
+    });
+    document.getElementById('refSheetModal').addEventListener('click', (e) => {
+      if (e.target.id === 'refSheetModal') e.target.classList.add('hidden');
+    });
+
+    document.getElementById('closeSkillGuideBtn').addEventListener('click', () => {
+      document.getElementById('skillGuideModal').classList.add('hidden');
+    });
+    document.getElementById('skillGuideModal').addEventListener('click', (e) => {
+      if (e.target.id === 'skillGuideModal') e.target.classList.add('hidden');
+    });
+
+    document.getElementById('toggleThunderMuteBtn').addEventListener('click', (e) => {
+      thunderMuted = !thunderMuted;
+      e.target.textContent = thunderMuted ? 'Unmute Tips' : 'Mute Tips';
+      if (thunderMuted) {
+        document.getElementById('thunderSpeechText').textContent = '(Thunder is quietly cheering you on!)';
+      } else {
+        updateThunder('happy', 'Tips unmuted! Practice any of the 36 Link-It questions or launch the Mixed Practice Test.');
+      }
+    });
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshTopStats();
+      renderActiveQuestionCards();
+      buildNewMixedTest();
+    });
+  </script>
+</body>
+</html>
